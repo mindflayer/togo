@@ -260,7 +260,7 @@ cdef extern from "tgx.h":
 
 
 from libc.limits cimport INT_MAX
-from libc.math cimport floor, isfinite, sqrt
+from libc.math cimport floor, hypot, isfinite
 from libc.stdlib cimport malloc, free
 import json as _json
 import threading as _threading
@@ -306,7 +306,7 @@ cdef double _line_project(
         dx = points[i].x - points[i - 1].x
         dy = points[i].y - points[i - 1].y
         length_squared = dx * dx + dy * dy
-        segment_length = sqrt(length_squared)
+        segment_length = hypot(dx, dy)
         if length_squared == 0.0:
             fraction = 0.0
         else:
@@ -366,7 +366,9 @@ cdef void _line_nearest_point(
             nearest_y[0] = y
 
 
-cdef bint _line_centroid(const tg_line *line, double *x, double *y) noexcept:
+cdef bint _line_centroid(
+    const tg_line *line, double *x, double *y, double *weight
+) noexcept:
     cdef int n = tg_line_num_points(line)
     cdef const tg_point *points = tg_line_points(line)
     cdef double dx, dy, length, x0, y0
@@ -379,7 +381,7 @@ cdef bint _line_centroid(const tg_line *line, double *x, double *y) noexcept:
     for i in range(1, n):
         dx = points[i].x - points[i - 1].x
         dy = points[i].y - points[i - 1].y
-        length = sqrt(dx * dx + dy * dy)
+        length = hypot(dx, dy)
         total += length
         xsum += ((points[i].x + points[i - 1].x) * 0.5 - x0) * length
         ysum += ((points[i].y + points[i - 1].y) * 0.5 - y0) * length
@@ -387,6 +389,7 @@ cdef bint _line_centroid(const tg_line *line, double *x, double *y) noexcept:
         return False
     x[0] = x0 + xsum / total
     y[0] = y0 + ysum / total
+    weight[0] = total
     return True
 
 
@@ -689,6 +692,7 @@ cdef int _compare_tg_points(const void *left, const void *right) noexcept:
 cdef tg_geom *_convex_hull_points(const tg_point *points, int n) except NULL:
     cdef tg_point *sorted_points = NULL
     cdef tg_point *hull = NULL
+    cdef tg_point *workspace = NULL
     cdef tg_line *line = NULL
     cdef tg_ring *ring = NULL
     cdef tg_poly *poly = NULL
@@ -704,12 +708,15 @@ cdef tg_geom *_convex_hull_points(const tg_point *points, int n) except NULL:
         count > (((<size_t>-1) // sizeof(tg_point)) - 1) // 2
     ):
         raise OverflowError("Too many points for convex hull")
-    sorted_points = <tg_point *>malloc(count * sizeof(tg_point))
-    hull = <tg_point *>malloc((count * 2 + 1) * sizeof(tg_point))
-    if sorted_points == NULL or hull == NULL:
-        free(sorted_points)
-        free(hull)
+    if count > (((<size_t>-1) // sizeof(tg_point)) - 1) // 3:
+        raise OverflowError("Too many points for convex hull workspace")
+    workspace = <tg_point *>malloc(
+        (count * 3 + 1) * sizeof(tg_point)
+    )
+    if workspace == NULL:
         raise MemoryError("Failed to allocate convex hull workspace")
+    sorted_points = workspace
+    hull = workspace + count
 
     try:
         for i in range(n):
@@ -794,8 +801,7 @@ cdef tg_geom *_convex_hull_points(const tg_point *points, int n) except NULL:
             raise MemoryError("Failed to create convex hull geometry")
         return result
     finally:
-        free(sorted_points)
-        free(hull)
+        free(workspace)
 
 
 cdef Geometry _geometry_from_ptr(tg_geom *ptr):
@@ -872,6 +878,8 @@ cdef Line _line_from_ptr(tg_line *ptr):
     line_obj.line = cloned
     line_obj.owns_pointer = True
     line_obj._cached_geometry = None
+    line_obj._cached_length = None
+    line_obj._cached_bounds = None
     return line_obj
 
 
@@ -986,10 +994,18 @@ def _restore_poly_as(cls, exterior_coords, hole_coords):
 cdef class Geometry:
     cdef tg_geom *geom
     cdef object _cached_geo_interface
+    cdef object _cached_bounds
+    cdef object _cached_area
+    cdef object _cached_length
+    cdef object _cached_centroid
 
     def __cinit__(self, data=None, fmt: str = "geojson"):
         self.geom = NULL
         self._cached_geo_interface = None
+        self._cached_bounds = None
+        self._cached_area = None
+        self._cached_length = None
+        self._cached_centroid = None
         if data is not None and not isinstance(data, str):
             # Non-string data is handled by subclass __init__
             if type(self) is Geometry:
@@ -1389,6 +1405,11 @@ cdef class Geometry:
 
     def _init_from_geometry(self, Geometry other):
         """Copy geom pointer from another Geometry (used by Python subclasses)."""
+        self._cached_geo_interface = None
+        self._cached_bounds = None
+        self._cached_area = None
+        self._cached_length = None
+        self._cached_centroid = None
         if self.geom is not NULL:
             tg_geom_free(self.geom)
             self.geom = NULL
@@ -1427,51 +1448,94 @@ cdef class Geometry:
     def bounds(self):
         """Returns (minx, miny, maxx, maxy) for Shapely compatibility"""
         self._ensure_initialized("this")
+        if self._cached_bounds is not None:
+            return self._cached_bounds
         cdef tg_rect r = tg_geom_rect(self.geom)
-        return (r.min.x, r.min.y, r.max.x, r.max.y)
+        self._cached_bounds = (r.min.x, r.min.y, r.max.x, r.max.y)
+        return self._cached_bounds
 
     @property
     def area(self) -> float:
         """Returns area for Polygon geometries"""
         self._ensure_initialized("this")
+        if self._cached_area is not None:
+            return self._cached_area
         cdef int t = tg_geom_typeof(self.geom)
         cdef const tg_poly *poly
+        cdef const tg_ring *hole
         cdef double total
-        cdef int n, i
+        cdef int n, i, nholes, h
         if t == 3:  # Polygon
             poly = tg_geom_poly(self.geom)
-            return tg_ring_area(tg_poly_exterior(poly))
+            total = tg_ring_area(tg_poly_exterior(poly))
+            nholes = tg_poly_num_holes(poly)
+            for h in range(nholes):
+                hole = tg_poly_hole_at(poly, h)
+                total -= tg_ring_area(hole)
+            self._cached_area = total
+            return total
         elif t == 6:  # MultiPolygon
             total = 0.0
             n = tg_geom_num_polys(self.geom)
             for i in range(n):
                 poly = tg_geom_poly_at(self.geom, i)
                 total += tg_ring_area(tg_poly_exterior(poly))
+                nholes = tg_poly_num_holes(poly)
+                for h in range(nholes):
+                    hole = tg_poly_hole_at(poly, h)
+                    total -= tg_ring_area(hole)
+            self._cached_area = total
             return total
+        self._cached_area = 0.0
         return 0.0
 
     @property
     def length(self) -> float:
         """Returns length for LineString geometries"""
         self._ensure_initialized("this")
+        if self._cached_length is not None:
+            return self._cached_length
         cdef int t = tg_geom_typeof(self.geom)
         cdef const tg_line *line
         cdef const tg_poly *poly
         cdef double total
-        cdef int n, i
+        cdef int n, i, nholes, h
+        cdef const tg_ring *hole
         if t == 2:  # LineString
             line = tg_geom_line(self.geom)
-            return tg_line_length(line)
+            total = tg_line_length(line)
+            self._cached_length = total
+            return total
         elif t == 5:  # MultiLineString
             total = 0.0
             n = tg_geom_num_lines(self.geom)
             for i in range(n):
                 line = tg_geom_line_at(self.geom, i)
                 total += tg_line_length(line)
+            self._cached_length = total
             return total
         elif t == 3:  # Polygon - return perimeter
             poly = tg_geom_poly(self.geom)
-            return tg_ring_perimeter(tg_poly_exterior(poly))
+            total = tg_ring_perimeter(tg_poly_exterior(poly))
+            nholes = tg_poly_num_holes(poly)
+            for h in range(nholes):
+                hole = tg_poly_hole_at(poly, h)
+                total += tg_ring_perimeter(hole)
+            self._cached_length = total
+            return total
+        elif t == 6:  # MultiPolygon
+            total = 0.0
+            n = tg_geom_num_polys(self.geom)
+            for i in range(n):
+                poly = tg_geom_poly_at(self.geom, i)
+                total += tg_ring_perimeter(tg_poly_exterior(poly))
+                nholes = tg_poly_num_holes(poly)
+                for h in range(nholes):
+                    hole = tg_poly_hole_at(poly, h)
+                    total += tg_ring_perimeter(hole)
+            self._cached_length = total
+            return total
+        self._cached_length = 0.0
         return 0.0
 
     @property
@@ -1536,6 +1600,9 @@ cdef class Geometry:
         r.ring = cloned
         r.owns_pointer = True
         r._cached_geometry = None
+        r._cached_area = None
+        r._cached_length = None
+        r._cached_bounds = None
         return r
 
     @property
@@ -2375,16 +2442,23 @@ cdef class Geometry:
         cdef double xsum = 0.0, ysum = 0.0, total_weight = 0.0
         cdef int geom_type, i, count
         self._ensure_initialized("this")
+        if self._cached_centroid is not None:
+            return self._cached_centroid
         geom_type = tg_geom_typeof(self.geom)
         if geom_type == 1 and not tg_geom_is_empty(self.geom):
             point = tg_geom_point(self.geom)
-            return Point(point.x, point.y)
-        elif geom_type == 2 and _line_centroid(tg_geom_line(self.geom), &x, &y):
-            return Point(x, y)
+            self._cached_centroid = Point(point.x, point.y)
+            return self._cached_centroid
+        elif geom_type == 2 and _line_centroid(
+            tg_geom_line(self.geom), &x, &y, &weight
+        ):
+            self._cached_centroid = Point(x, y)
+            return self._cached_centroid
         elif geom_type == 3 and _poly_centroid(
             tg_geom_poly(self.geom), &x, &y, &weight
         ):
-            return Point(x, y)
+            self._cached_centroid = Point(x, y)
+            return self._cached_centroid
         elif geom_type == 4:
             count = tg_geom_num_points(self.geom)
             for i in range(count):
@@ -2392,18 +2466,21 @@ cdef class Geometry:
                 xsum += point.x
                 ysum += point.y
             if count > 0:
-                return Point(xsum / count, ysum / count)
+                self._cached_centroid = Point(xsum / count, ysum / count)
+                return self._cached_centroid
         elif geom_type == 5:
             count = tg_geom_num_lines(self.geom)
             for i in range(count):
                 component_line = tg_geom_line_at(self.geom, i)
-                if _line_centroid(component_line, &x, &y):
-                    component_weight = tg_line_length(component_line)
+                if _line_centroid(
+                    component_line, &x, &y, &component_weight
+                ):
                     xsum += x * component_weight
                     ysum += y * component_weight
                     total_weight += component_weight
             if total_weight > 0.0:
-                return Point(xsum / total_weight, ysum / total_weight)
+                self._cached_centroid = Point(xsum / total_weight, ysum / total_weight)
+                return self._cached_centroid
         elif geom_type == 6:
             count = tg_geom_num_polys(self.geom)
             for i in range(count):
@@ -2415,7 +2492,10 @@ cdef class Geometry:
                     ysum += y * component_weight
                     total_weight += component_weight
             if total_weight > 0.0:
-                return Point(xsum / total_weight, ysum / total_weight)
+                self._cached_centroid = Point(
+                    xsum / total_weight, ysum / total_weight
+                )
+                return self._cached_centroid
 
         cdef GEOSContextHandle_t ctx = _get_geos_context()
         if ctx == NULL:
@@ -2441,8 +2521,10 @@ cdef class Geometry:
             raise RuntimeError(f"centroid: TGX conversion error: {err_msg}")
         cdef Geometry centroid_geom = _geometry_from_ptr(g_tg)
         if tg_geom_typeof(centroid_geom.geom) == 1 and tg_geom_is_empty(centroid_geom.geom) == 0:
-            return Point(centroid_geom.x, centroid_geom.y)
-        return _materialize_concrete_geometry(centroid_geom)
+            self._cached_centroid = Point(centroid_geom.x, centroid_geom.y)
+            return self._cached_centroid
+        self._cached_centroid = _materialize_concrete_geometry(centroid_geom)
+        return self._cached_centroid
 
     @property
     def convex_hull(self) -> Geometry:
@@ -2610,6 +2692,8 @@ cdef class Geometry:
         cdef Geometry other_geom
         cdef Geometry lhs_geom
         cdef Geometry rhs_geom
+        cdef tg_rect lhs_rect
+        cdef tg_rect rhs_rect
 
         # Coerce wrapper geometry objects
         if other is None:
@@ -2633,6 +2717,17 @@ cdef class Geometry:
             rhs_geom = force_2d(other_geom)
 
         if tg_geom_is_empty(lhs_geom.geom) != 0 or tg_geom_is_empty(rhs_geom.geom) != 0:
+            empty = tg_geom_new_geometrycollection_empty()
+            return _geometry_from_ptr_concrete(empty)
+
+        lhs_rect = tg_geom_rect(lhs_geom.geom)
+        rhs_rect = tg_geom_rect(rhs_geom.geom)
+        if (
+            lhs_rect.max.x < rhs_rect.min.x
+            or rhs_rect.max.x < lhs_rect.min.x
+            or lhs_rect.max.y < rhs_rect.min.y
+            or rhs_rect.max.y < lhs_rect.min.y
+        ):
             empty = tg_geom_new_geometrycollection_empty()
             return _geometry_from_ptr_concrete(empty)
 
@@ -3142,11 +3237,13 @@ cdef class Geometry:
 cdef class Point:
     cdef tg_point pt
     cdef object _cached_geometry
+    cdef object _cached_centroid
 
     def __init__(self, x: float, y: float):
         self.pt.x = x
         self.pt.y = y
         self._cached_geometry = None
+        self._cached_centroid = None
 
     def __str__(self):
         return f"Point({self.pt.x}, {self.pt.y})"
@@ -3365,7 +3462,9 @@ cdef class Point:
         Geometry
             A Point geometry representing the centroid
         """
-        return Point(self.pt.x, self.pt.y)
+        if self._cached_centroid is None:
+            self._cached_centroid = Point(self.pt.x, self.pt.y)
+        return self._cached_centroid
 
     @property
     def convex_hull(self) -> Geometry:
@@ -3519,6 +3618,9 @@ cdef class Ring:
     cdef tg_ring *ring
     cdef bint owns_pointer
     cdef object _cached_geometry
+    cdef object _cached_area
+    cdef object _cached_length
+    cdef object _cached_bounds
 
     def __init__(self, points):
         if not isinstance(points, list):
@@ -3572,6 +3674,9 @@ cdef class Ring:
             raise ValueError("Failed to create Ring")
         self.owns_pointer = True
         self._cached_geometry = None
+        self._cached_area = None
+        self._cached_length = None
+        self._cached_bounds = None
 
     def __str__(self):
         try:
@@ -3642,15 +3747,24 @@ cdef class Ring:
 
     @property
     def area(self) -> float:
-        return tg_ring_area(self.ring)
+        if self._cached_area is None:
+            self._cached_area = tg_ring_area(self.ring)
+        return self._cached_area
 
     @property
     def length(self) -> float:
-        return tg_ring_perimeter(self.ring)
+        if self._cached_length is None:
+            self._cached_length = tg_ring_perimeter(self.ring)
+        return self._cached_length
 
     def rect(self) -> Rect:
-        cdef tg_rect r = tg_ring_rect(self.ring)
-        return Rect(Point(r.min.x, r.min.y), Point(r.max.x, r.max.y))
+        cdef tg_rect r
+        if self._cached_bounds is None:
+            r = tg_ring_rect(self.ring)
+            self._cached_bounds = Rect(
+                Point(r.min.x, r.min.y), Point(r.max.x, r.max.y)
+            )
+        return self._cached_bounds
 
     @property
     def is_convex(self) -> bool:
@@ -3933,6 +4047,8 @@ cdef class Line:
     cdef tg_line *line
     cdef bint owns_pointer
     cdef object _cached_geometry
+    cdef object _cached_length
+    cdef object _cached_bounds
 
     def __init__(self, points):
         if not isinstance(points, list):
@@ -3958,6 +4074,8 @@ cdef class Line:
             raise ValueError("Failed to create Line")
         self.owns_pointer = True
         self._cached_geometry = None
+        self._cached_length = None
+        self._cached_bounds = None
 
     def __dealloc__(self):
         if self.line and self.owns_pointer:
@@ -4012,11 +4130,18 @@ cdef class Line:
 
     @property
     def length(self) -> float:
-        return tg_line_length(self.line)
+        if self._cached_length is None:
+            self._cached_length = tg_line_length(self.line)
+        return self._cached_length
 
     def rect(self) -> Rect:
-        cdef tg_rect r = tg_line_rect(self.line)
-        return Rect(Point(r.min.x, r.min.y), Point(r.max.x, r.max.y))
+        cdef tg_rect r
+        if self._cached_bounds is None:
+            r = tg_line_rect(self.line)
+            self._cached_bounds = Rect(
+                Point(r.min.x, r.min.y), Point(r.max.x, r.max.y)
+            )
+        return self._cached_bounds
 
     def is_clockwise(self) -> bool:
         return tg_line_clockwise(self.line)
@@ -4312,6 +4437,9 @@ cdef class Poly:
     cdef object _cached_geometry
     cdef object _cached_exterior
     cdef object _cached_geo_interface
+    cdef object _cached_bounds
+    cdef object _cached_area
+    cdef object _cached_length
 
     def __init__(self, exterior, holes=None):
         cdef int nholes = 0
@@ -4359,6 +4487,9 @@ cdef class Poly:
         self._cached_geometry = None
         self._cached_exterior = None
         self._cached_geo_interface = None
+        self._cached_bounds = None
+        self._cached_area = None
+        self._cached_length = None
 
     def __dealloc__(self):
         if self.poly and self.owns_pointer:
@@ -4443,6 +4574,9 @@ cdef class Poly:
         poly._cached_geometry = None
         poly._cached_exterior = None
         poly._cached_geo_interface = None
+        poly._cached_bounds = None
+        poly._cached_area = None
+        poly._cached_length = None
         return poly
 
     def hole(self, idx: int) -> Ring:
@@ -4480,18 +4614,35 @@ cdef class Poly:
     @property
     def bounds(self) -> tuple:
         """Returns (minx, miny, maxx, maxy) for Shapely compatibility"""
-        cdef tg_rect r = tg_poly_rect(self.poly)
-        return (r.min.x, r.min.y, r.max.x, r.max.y)
+        cdef tg_rect r
+        if self._cached_bounds is None:
+            r = tg_poly_rect(self.poly)
+            self._cached_bounds = (r.min.x, r.min.y, r.max.x, r.max.y)
+        return self._cached_bounds
 
     @property
     def area(self) -> float:
         """Returns the area of the polygon"""
-        return tg_ring_area(tg_poly_exterior(self.poly))
+        cdef int i
+        cdef double total
+        if self._cached_area is None:
+            total = tg_ring_area(tg_poly_exterior(self.poly))
+            for i in range(tg_poly_num_holes(self.poly)):
+                total -= tg_ring_area(tg_poly_hole_at(self.poly, i))
+            self._cached_area = total
+        return self._cached_area
 
     @property
     def length(self) -> float:
-        """Returns the perimeter (length of exterior ring) for Shapely compatibility"""
-        return tg_ring_perimeter(tg_poly_exterior(self.poly))
+        """Returns the perimeter of exterior and interior rings"""
+        cdef int i
+        cdef double total
+        if self._cached_length is None:
+            total = tg_ring_perimeter(tg_poly_exterior(self.poly))
+            for i in range(tg_poly_num_holes(self.poly)):
+                total += tg_ring_perimeter(tg_poly_hole_at(self.poly, i))
+            self._cached_length = total
+        return self._cached_length
 
     @property
     def is_empty(self) -> bool:

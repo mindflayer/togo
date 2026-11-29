@@ -29,6 +29,8 @@ def test_poly_with_hole():
     assert h.area == pytest.approx(4.0)
     # Exterior area should be larger than hole
     assert poly.exterior.area == pytest.approx(16.0)
+    assert poly.area == pytest.approx(12.0)
+    assert poly.length == pytest.approx(24.0)
 
 
 def test_poly_multiple_holes():
