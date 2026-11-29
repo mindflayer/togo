@@ -3,8 +3,9 @@ Tests for buffer() method implementations in togo
 """
 
 import math
+
 import pytest
-from togo import Point, LineString, Polygon, Ring, Geometry
+from togo import Geometry, LineString, Point, Polygon, Ring
 
 
 class TestGeometryBuffer:

@@ -3,7 +3,7 @@ Tests for convex_hull() method and function implementations in togo
 """
 
 import pytest
-from togo import Point, LineString, Polygon, Ring, Geometry, MultiPoint, convex_hull
+from togo import Geometry, LineString, MultiPoint, Point, Polygon, Ring, convex_hull
 
 
 class TestGeometryConvexHull:

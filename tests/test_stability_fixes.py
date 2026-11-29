@@ -11,7 +11,6 @@ Covers:
 
 import pytest
 
-
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
@@ -163,7 +162,7 @@ class TestNearestPointsCoordExtraction:
     """Nearest-points extraction must not silently swallow GEOS failures."""
 
     def test_nearest_points_returns_correct_coordinates(self):
-        from togo import Point, LineString
+        from togo import LineString, Point
 
         p = Point(0, 0)
         line = LineString([(3, 4), (10, 4)])
@@ -187,8 +186,9 @@ class TestNearestPointsCoordExtraction:
         assert pt2.y == pytest.approx(5.0)
 
     def test_shortest_line_length_is_correct(self):
-        from togo import shortest_line, Point
         import math
+
+        from togo import Point, shortest_line
 
         p = Point(0, 0)
         line_geom = _simple_square(3).as_geometry()  # shifted square
@@ -207,7 +207,7 @@ class TestTransformLineStringLifetime:
     """transform() must keep its temporary Line alive until tg copies the data."""
 
     def test_transform_linestring(self):
-        from togo import transform, LineString
+        from togo import LineString, transform
 
         line = LineString([(0, 0), (1, 0), (2, 0)])
         shifted = transform(lambda x, y: (x + 10, y + 5), line)
@@ -220,7 +220,7 @@ class TestTransformLineStringLifetime:
 
     def test_transform_linestring_many_points(self):
         """Stress test with many coordinates to stress the temporary object path."""
-        from togo import transform, LineString
+        from togo import LineString, transform
 
         pts = [(float(i), float(i) * 2) for i in range(1000)]
         line = LineString(pts)
@@ -232,7 +232,7 @@ class TestTransformLineStringLifetime:
         assert result_coords[999] == pytest.approx((1998.0, 3996.0))
 
     def test_transform_multilinestring(self):
-        from togo import transform, Geometry
+        from togo import Geometry, transform
 
         mls = Geometry.from_multilinestring([[(0, 0), (1, 1)], [(2, 2), (3, 3)]])
         result = transform(lambda x, y: (x + 1, y + 1), mls)
@@ -247,7 +247,7 @@ class TestTransformLineStringLifetime:
         assert result.area == pytest.approx(4.0)
 
     def test_transform_multipolygon(self):
-        from togo import transform, Geometry
+        from togo import Geometry, transform
 
         mp = Geometry.from_multipolygon(
             [
@@ -259,7 +259,7 @@ class TestTransformLineStringLifetime:
         assert result.geom_type == "MultiPolygon"
 
     def test_transform_collection(self):
-        from togo import transform, Geometry, Point
+        from togo import Geometry, Point, transform
 
         gc = Geometry.from_geometrycollection(
             [

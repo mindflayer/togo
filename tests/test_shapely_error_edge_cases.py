@@ -53,7 +53,7 @@ class TestEdgeCaseErrorHandling:
 
     def test_valid_geometries_still_work(self):
         """Ensure valid geometry operations still work after error checking"""
-        from togo import Point, LineString, Polygon
+        from togo import LineString, Point, Polygon
 
         p1 = Point(0, 0)
         p2 = Point(1, 1)  # Point inside the polygon
@@ -76,7 +76,7 @@ class TestEdgeCaseErrorHandling:
 
     def test_geometry_predicates_with_mixed_types(self):
         """Test predicates work with different geometry type combinations"""
-        from togo import Point, LineString, Polygon
+        from togo import LineString, Point, Polygon
 
         p = Point(1, 1)
         line = LineString([(0, 0), (2, 2)])
@@ -112,7 +112,7 @@ class TestEdgeCaseErrorHandling:
 
     def test_nearest_points_type_checking(self):
         """Test nearest_points properly validates input types"""
-        from togo import Point, LineString
+        from togo import LineString, Point
 
         p = Point(1, 2)
         line = LineString([(0, 0), (5, 5)])
@@ -131,7 +131,7 @@ class TestEdgeCaseErrorHandling:
 
     def test_shortest_line_type_checking(self):
         """Test shortest_line properly validates input types"""
-        from togo import Point, LineString, Line
+        from togo import Line, LineString, Point
 
         p = Point(1, 2)
         line = LineString([(0, 0), (5, 5)])
@@ -219,7 +219,7 @@ class TestEdgeCaseErrorHandling:
 
     def test_property_access_on_correct_types(self):
         """Test that properties work correctly on appropriate types"""
-        from togo import Point, LineString, Polygon
+        from togo import LineString, Point, Polygon
 
         # Point properties
         p = Point(3.5, 4.5)
@@ -242,7 +242,7 @@ class TestEdgeCaseErrorHandling:
 
     def test_wkt_wkb_on_all_types(self):
         """Test WKT/WKB conversion on all geometry types"""
-        from togo import Point, LineString, Polygon
+        from togo import LineString, Point, Polygon
 
         geometries = [
             Point(1, 2),
@@ -263,7 +263,7 @@ class TestEdgeCaseErrorHandling:
 
     def test_geom_type_on_all_types(self):
         """Test geom_type property on all geometry types"""
-        from togo import Point, LineString, Polygon
+        from togo import LineString, Point, Polygon
 
         assert Point(1, 2).geom_type == "Point"
         assert LineString([(0, 0), (1, 1)]).geom_type == "LineString"
@@ -271,7 +271,7 @@ class TestEdgeCaseErrorHandling:
 
     def test_is_empty_on_all_types(self):
         """Test is_empty property on all geometry types"""
-        from togo import Point, LineString, Polygon
+        from togo import LineString, Point, Polygon
 
         # Non-empty geometries
         assert not Point(1, 2).is_empty
@@ -280,7 +280,7 @@ class TestEdgeCaseErrorHandling:
 
     def test_is_valid_on_all_types(self):
         """Test is_valid property on all geometry types"""
-        from togo import Point, LineString, Polygon
+        from togo import LineString, Point, Polygon
 
         # Valid geometries
         assert Point(1, 2).is_valid

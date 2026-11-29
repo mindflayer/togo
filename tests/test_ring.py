@@ -1,5 +1,5 @@
 import pytest
-from togo import Ring, Rect, Geometry, Poly, Point
+from togo import Geometry, Point, Poly, Rect, Ring
 
 
 def test_ring_triangle():

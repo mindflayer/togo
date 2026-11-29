@@ -1,4 +1,4 @@
-from togo import Rect, Point, Geometry
+from togo import Geometry, Point, Rect
 
 
 def test_rect_basic():

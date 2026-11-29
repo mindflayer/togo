@@ -1,10 +1,8 @@
-#!/usr/bin/env python3
 """
 Example script demonstrating Shapely-compatible API in ToGo
 """
 
-from togo import Point, LineString, Polygon
-from togo import from_wkt, from_geojson
+from togo import LineString, Point, Polygon, from_geojson, from_wkt
 
 print("=" * 60)
 print("ToGo Shapely-Compatible API Examples")

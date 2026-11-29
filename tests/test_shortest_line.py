@@ -1,7 +1,7 @@
 """Tests for shortest_line method"""
 
 import pytest
-from togo import Point, LineString, Polygon, Ring, Geometry, from_wkt, shortest_line
+from togo import Geometry, LineString, Point, Polygon, Ring, from_wkt, shortest_line
 
 
 class TestShortestLine:

@@ -15,7 +15,6 @@ Covers:
 """
 
 import pytest
-
 import togo
 from togo import (
     BaseGeometry,
@@ -31,7 +30,6 @@ from togo import (
     shape,
     unary_union,
 )
-
 
 # ---------------------------------------------------------------------------
 # 1. Module-level unary_union
@@ -402,7 +400,7 @@ class TestPredicatesAcceptWrappers:
         g = Geometry("POLYGON((0 0, 2 0, 2 2, 0 2, 0 0))", fmt="wkt")
         p = Polygon([(1, 1), (3, 1), (3, 3), (1, 3), (1, 1)])
         assert hasattr(g, "difference")
-        result = getattr(g, "difference")(p)
+        result = g.difference(p)
         assert result.geom_type in ("Polygon", "MultiPolygon")
         assert result.area == pytest.approx(3.0, rel=1e-6)
 
@@ -544,12 +542,12 @@ class TestGeometryEquality:
     def test_point_eq_none(self):
         """Point != None."""
         p = Point(1.0, 2.0)
-        assert p != None  # noqa: E711
+        assert p != None
 
     def test_geometry_eq_none(self):
         """Geometry != None."""
         g = Geometry("POINT(1 2)", fmt="wkt")
-        assert g != None  # noqa: E711
+        assert g != None
 
     def test_point_hashable(self):
         """Points can be used as dict keys (are hashable)."""

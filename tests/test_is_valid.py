@@ -1,13 +1,13 @@
 """Tests for the is_valid property on various geometry types."""
 
 from togo import (
-    Point,
     LineString,
+    Point,
     Polygon,
     Ring,
-    from_wkt,
     from_geojson,
     from_wkb,
+    from_wkt,
     to_wkb,
 )
 

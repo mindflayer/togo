@@ -4,7 +4,7 @@ Tests that centroid works on Point, LineString, Polygon, Ring, and MultiPoint in
 Also tests centroid on Geometry instances
 """
 
-from togo import Point, LineString, Polygon, Ring, MultiPoint, Geometry
+from togo import Geometry, LineString, MultiPoint, Point, Polygon, Ring
 
 
 class TestGeometryCentroid:
@@ -170,7 +170,7 @@ class TestLineStringCentroid:
 
     def test_linestring_centroid_complex(self):
         """Test centroid of complex polyline"""
-        points = [(i, (i * i) % 10) for i in range(0, 20)]
+        points = [(i, (i * i) % 10) for i in range(20)]
         line = LineString(points)
         centroid = line.centroid
         assert centroid is not None

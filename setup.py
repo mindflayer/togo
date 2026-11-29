@@ -1,8 +1,8 @@
 import os
 import sys
 
-from setuptools import setup, Extension
 from Cython.Build import cythonize
+from setuptools import Extension, setup
 
 
 def _platform_id():

@@ -1,4 +1,4 @@
-from togo import Geometry, Point, Line, Ring, Poly
+from togo import Geometry, Line, Point, Poly, Ring
 
 
 def test_multipoint_from_tuples():
