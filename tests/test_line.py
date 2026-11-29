@@ -1,5 +1,5 @@
 import pytest
-from togo import Line, Rect, Geometry, Point
+from togo import Geometry, Line, Point, Rect
 
 
 def test_line_basic():

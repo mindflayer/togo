@@ -19,7 +19,6 @@ pipeline being unblocked.
 import pickle
 
 import pytest
-
 from togo import (
     GeometryCollection,
     LineString,
@@ -31,7 +30,6 @@ from togo import (
     Ring,
     shape,
 )
-
 
 # ---------------------------------------------------------------------------
 # Helper

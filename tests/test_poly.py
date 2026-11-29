@@ -1,7 +1,7 @@
 import gc
 
 import pytest
-from togo import Poly, Ring, Rect, Geometry
+from togo import Geometry, Poly, Rect, Ring
 
 
 def test_poly_square_no_holes():

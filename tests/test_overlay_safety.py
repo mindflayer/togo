@@ -223,7 +223,6 @@ def test_overlay_methods_accept_3d_inputs_by_normalizing_to_2d():
 
 def test_base_geometry_alias_supports_isinstance_checks():
     import togo
-
     from togo import GeometryCollection, MultiPoint, Polygon
 
     base_geometry = getattr(togo, "BaseGeometry", togo.Geometry)

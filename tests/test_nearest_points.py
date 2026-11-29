@@ -3,7 +3,7 @@ Test suite for nearest_points method
 """
 
 import pytest
-from togo import Geometry, Point, LineString, Polygon, nearest_points
+from togo import Geometry, LineString, Point, Polygon, nearest_points
 
 
 class TestNearestPoints:

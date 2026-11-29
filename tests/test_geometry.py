@@ -2,7 +2,7 @@ import gc
 from concurrent.futures import ThreadPoolExecutor
 
 import pytest
-from togo import Geometry, Point, Ring, Poly
+from togo import Geometry, Point, Poly, Ring
 
 
 def test_geometry_wkt():

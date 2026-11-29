@@ -234,7 +234,7 @@ def test_transform_non_numeric_values():
 def test_force_2d_point_drops_z():
     g = tg.Geometry("POINT ZM (1 2 3 4)", fmt="wkt")
 
-    force_2d = getattr(tg, "force_2d")
+    force_2d = tg.force_2d
     forced = force_2d(g)
 
     assert forced.type_string() == "Point"
@@ -252,7 +252,7 @@ def test_force_2d_polygon_and_collection_preserves_2d_shape():
         ]
     )
 
-    force_2d = getattr(tg, "force_2d")
+    force_2d = tg.force_2d
     forced_poly = force_2d(poly)
     forced_gc = force_2d(gc)
 
@@ -267,7 +267,7 @@ def test_force_2d_polygon_and_collection_preserves_2d_shape():
 
 
 def test_force_2d_accepts_wrapper_types():
-    force_2d = getattr(tg, "force_2d")
+    force_2d = tg.force_2d
     forced = force_2d(tg.Point(1, 2))
 
     assert forced.type_string() == "Point"
@@ -275,7 +275,7 @@ def test_force_2d_accepts_wrapper_types():
 
 
 def test_force_2d_uninitialized_geometry_raises_managed_exception():
-    force_2d = getattr(tg, "force_2d")
+    force_2d = tg.force_2d
 
     with pytest.raises(ValueError, match="not initialized"):
         force_2d(tg.Geometry())

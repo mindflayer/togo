@@ -2,8 +2,9 @@
 Test suite for Shapely-compatible APIs in togo
 """
 
-import pytest
 import json
+
+import pytest
 
 
 class TestShapelyImports:
@@ -25,8 +26,7 @@ class TestShapelyImports:
         assert Polygon is not None
 
     def test_import_module_functions(self):
-        from togo import from_wkt, from_geojson, from_wkb
-        from togo import to_wkt, to_geojson, to_wkb
+        from togo import from_geojson, from_wkb, from_wkt, to_geojson, to_wkb, to_wkt
 
         assert from_wkt is not None
         assert from_geojson is not None
@@ -36,7 +36,7 @@ class TestShapelyImports:
         assert to_wkb is not None
 
     def test_import_multi_constructors(self):
-        from togo import MultiPoint, MultiLineString, MultiPolygon, GeometryCollection
+        from togo import GeometryCollection, MultiLineString, MultiPoint, MultiPolygon
 
         assert MultiPoint is not None
         assert MultiLineString is not None
@@ -540,7 +540,7 @@ class TestModuleLevelFunctions:
         assert geom.geom_type == "Polygon"
 
     def test_from_wkb(self):
-        from togo import from_wkt, from_wkb
+        from togo import from_wkb, from_wkt
 
         # First create a geometry and get its WKB
         geom1 = from_wkt("POINT (5 10)")
@@ -559,7 +559,7 @@ class TestModuleLevelFunctions:
         assert geom.coords == [(2.0, 3.0)]
 
     def test_shape_from_geo_interface_object(self):
-        from togo import shape, Point
+        from togo import Point, shape
 
         geom = shape(Point(4, 5))
         assert geom.geom_type == "Point"
@@ -663,7 +663,7 @@ class TestMultiGeometries:
         assert p.coords == [(1.0, 1.0)]
 
     def test_multilinestring_creation(self):
-        from togo import MultiLineString, LineString
+        from togo import LineString, MultiLineString
 
         lines = [LineString([(0, 0), (1, 1)]), LineString([(2, 2), (3, 3)])]
         multi = MultiLineString(lines)
@@ -687,7 +687,7 @@ class TestMultiGeometries:
         assert multi.geom_type == "MultiPolygon"
 
     def test_geometrycollection_creation(self):
-        from togo import GeometryCollection, Point, LineString
+        from togo import GeometryCollection, LineString, Point
 
         geoms = [Point(0, 0), LineString([(1, 1), (2, 2)])]
         collection = GeometryCollection(geoms)
@@ -703,7 +703,7 @@ class TestMultiGeometries:
         assert [g.geom_type for g in children] == ["Point", "Point", "Point"]
 
     def test_geometry_collection_geoms_property(self):
-        from togo import GeometryCollection, Point, LineString
+        from togo import GeometryCollection, LineString, Point
 
         collection = GeometryCollection([Point(0, 0), LineString([(1, 1), (2, 2)])])
         children = collection.geoms
@@ -747,7 +747,7 @@ class TestSpatialPredicates:
     """Test that spatial predicates work with Shapely-compatible API"""
 
     def test_contains_point_in_polygon(self):
-        from togo import Polygon, Ring, Point
+        from togo import Point, Polygon, Ring
 
         poly = Polygon(Ring([(0, 0), (10, 0), (10, 10), (0, 10), (0, 0)]))
         point = Point(5, 5)
@@ -757,7 +757,7 @@ class TestSpatialPredicates:
         assert poly_geom.contains(pt_geom)
 
     def test_contains_point_outside_polygon(self):
-        from togo import Polygon, Ring, Point
+        from togo import Point, Polygon, Ring
 
         poly = Polygon(Ring([(0, 0), (10, 0), (10, 10), (0, 10), (0, 0)]))
         point = Point(15, 15)
@@ -817,7 +817,7 @@ class TestSpatialPredicates:
         assert geom1.disjoint(geom2)
 
     def test_within(self):
-        from togo import Polygon, Ring, Point
+        from togo import Point, Polygon, Ring
 
         poly = Polygon(Ring([(0, 0), (10, 0), (10, 10), (0, 10), (0, 0)]))
         point = Point(5, 5)
@@ -827,7 +827,7 @@ class TestSpatialPredicates:
         assert pt_geom.within(poly_geom)
 
     def test_covers(self):
-        from togo import Polygon, Ring, Point
+        from togo import Point, Polygon, Ring
 
         poly = Polygon(Ring([(0, 0), (10, 0), (10, 10), (0, 10), (0, 0)]))
         point = Point(5, 5)
@@ -837,7 +837,7 @@ class TestSpatialPredicates:
         assert poly_geom.covers(pt_geom)
 
     def test_coveredby(self):
-        from togo import Polygon, Ring, Point
+        from togo import Point, Polygon, Ring
 
         poly = Polygon(Ring([(0, 0), (10, 0), (10, 10), (0, 10), (0, 0)]))
         point = Point(5, 5)
@@ -1026,7 +1026,7 @@ class TestShapelyErrorHandling:
 
     def test_x_property_only_on_point(self):
         """Only Point should have .x property"""
-        from togo import Point, LineString, Polygon
+        from togo import LineString, Point, Polygon
 
         # Point should have x
         p = Point(1, 2)
@@ -1044,7 +1044,7 @@ class TestShapelyErrorHandling:
 
     def test_y_property_only_on_point(self):
         """Only Point should have .y property"""
-        from togo import Point, LineString, Polygon
+        from togo import LineString, Point, Polygon
 
         # Point should have y
         p = Point(1, 2)

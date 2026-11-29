@@ -1,6 +1,6 @@
-from togo import Geometry, Rect, Point
+from togo import Geometry, Point, Rect
 
-from tests.geometries import TOGO, BENIN, GRAN_BUENOS_AIRES_AREA
+from tests.geometries import BENIN, GRAN_BUENOS_AIRES_AREA, TOGO
 
 
 def test_togo():

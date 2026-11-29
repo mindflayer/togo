@@ -1,6 +1,6 @@
+import multiprocessing as mp
 import pickle
 from concurrent.futures import ProcessPoolExecutor
-import multiprocessing as mp
 
 from togo import Geometry, GeometryCollection, LineString, MultiPoint, Point, Polygon
 

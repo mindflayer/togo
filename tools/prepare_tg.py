@@ -2,7 +2,6 @@ import os
 import urllib.request
 from urllib.parse import urlparse
 
-
 # Download the tg and tgx source and header files if not already present
 NEEDED_FILES = [
     "https://raw.githubusercontent.com/tidwall/tg/main/tg.c",

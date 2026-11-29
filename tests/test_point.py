@@ -1,4 +1,4 @@
-from togo import Point, Geometry
+from togo import Geometry, Point
 
 
 def test_point_basic():

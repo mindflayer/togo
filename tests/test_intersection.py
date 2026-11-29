@@ -3,12 +3,12 @@ Tests for intersection() method and function implementations in togo
 """
 
 from togo import (
-    Point,
+    Geometry,
     LineString,
+    MultiPolygon,
+    Point,
     Polygon,
     Ring,
-    Geometry,
-    MultiPolygon,
     difference,
     intersection,
 )

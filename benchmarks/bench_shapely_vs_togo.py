@@ -8,16 +8,17 @@ ToGo now offers:
 - Shapely-compatible class names (Point, LineString, Polygon)
 - Shapely-compatible properties (geom_type, bounds, area, length, coords, etc.)
 - Shapely-compatible module functions (from_wkt, from_geojson, to_wkt, etc.)
+- A Shapely 2.x vectorized bulk-predicate benchmark against ToGo's scalar loop
 
 Run with: python benchmarks/bench_shapely_vs_togo.py
 """
 
-import os
-import sys
-import json
-import time
 import argparse
+import json
+import os
 import statistics
+import sys
+import time
 
 # Ensure repo root and tests are importable
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -30,70 +31,102 @@ if TESTS_DIR not in sys.path:
 # Import togo classes - using new Shapely-compatible API
 try:
     from togo import (
-        Point,
-        LineString,
-        Polygon,
-        MultiPoint,
-        MultiLineString,
-        MultiPolygon,
-        GeometryCollection,
-        Ring,
-        from_wkt,
-        from_geojson,
-        shape,
-        to_geojson,
         Geometry,
-        transform,
-        nearest_points,
-        shortest_line,
-        intersection,
-        union,
+        GeometryCollection,
+        LineString,
+        MultiLineString,
+        MultiPoint,
+        MultiPolygon,
+        Point,
+        Polygon,
+        Ring,
         difference,
         force_2d,
+        from_geojson,
+        from_wkt,
+        intersection,
+        nearest_points,
+        shape,
+        shortest_line,
+        to_geojson,
+        transform,
+        union,
     )
-except Exception as e:
+except ImportError as e:
     print("ERROR: Failed to import togo:", e)
     sys.exit(1)
 
 # Import Shapely with compatibility across 1.x/2.x
 try:
     import shapely
-    from shapely.ops import unary_union, transform as shp_transform
+    from shapely.ops import transform as shp_transform
+    from shapely.ops import unary_union
 
     try:
         # Shapely 2.x preferred API
-        from shapely import from_wkt as shp_from_wkt, to_wkt as shp_to_wkt
         from shapely import (
             from_geojson as shp_from_geojson,
+        )
+        from shapely import from_wkt as shp_from_wkt
+        from shapely import shortest_line as shp_shortest_line
+        from shapely import (
             to_geojson as shp_to_geojson,
         )
-        from shapely import shortest_line as shp_shortest_line
+        from shapely import to_wkt as shp_to_wkt
+        from shapely.geometry import (
+            GeometryCollection as ShpGeometryCollection,
+        )
+        from shapely.geometry import (
+            LineString as ShpLineString,
+        )
+        from shapely.geometry import (
+            MultiLineString as ShpMultiLineString,
+        )
+        from shapely.geometry import (
+            MultiPoint as ShpMultiPoint,
+        )
+        from shapely.geometry import (
+            MultiPolygon as ShpMultiPolygon,
+        )
         from shapely.geometry import (
             Point as ShpPoint,
-            LineString as ShpLineString,
+        )
+        from shapely.geometry import (
             Polygon as ShpPolygon,
-            MultiPoint as ShpMultiPoint,
-            MultiLineString as ShpMultiLineString,
-            MultiPolygon as ShpMultiPolygon,
-            GeometryCollection as ShpGeometryCollection,
+        )
+        from shapely.geometry import (
             shape as shp_shape,
         )
 
         HAVE_SHAPELY2 = True
-    except Exception:
+    except ImportError:
         # Fallback to Shapely 1.x style
         from shapely import wkt as shp_wkt
-        from shapely.geometry import shape as shp_shape
+        from shapely.geometry import (
+            GeometryCollection as ShpGeometryCollection,
+        )
+        from shapely.geometry import (
+            LineString as ShpLineString,
+        )
+        from shapely.geometry import (
+            MultiLineString as ShpMultiLineString,
+        )
+        from shapely.geometry import (
+            MultiPoint as ShpMultiPoint,
+        )
+        from shapely.geometry import (
+            MultiPolygon as ShpMultiPolygon,
+        )
         from shapely.geometry import (
             Point as ShpPoint,
-            LineString as ShpLineString,
+        )
+        from shapely.geometry import (
             Polygon as ShpPolygon,
-            MultiPoint as ShpMultiPoint,
-            MultiLineString as ShpMultiLineString,
-            MultiPolygon as ShpMultiPolygon,
-            GeometryCollection as ShpGeometryCollection,
+        )
+        from shapely.geometry import (
             mapping as shp_mapping,
         )
+        from shapely.geometry import shape as shp_shape
 
         HAVE_SHAPELY2 = False
 
@@ -111,7 +144,7 @@ try:
 
         # Shapely 1.x doesn't have shortest_line
         shp_shortest_line = None
-except Exception as e:
+except ImportError as e:
     print(
         "ERROR: Shapely is required for this benchmark. Install it with 'pip install shapely'."
     )
@@ -128,7 +161,7 @@ try:
     TOGO_JSON = tg.TOGO.strip()
     BENIN_JSON = tg.BENIN.strip()
     GBA_WKT = tg.GRAN_BUENOS_AIRES_AREA.strip()
-except Exception:
+except (ImportError, AttributeError):
     # Minimal fallbacks
     TOGO_JSON = '{"type":"Polygon","coordinates":[[[0,0],[2,0],[2,2],[0,2],[0,0]]]]}'
     BENIN_JSON = '{"type":"Polygon","coordinates":[[[0,0],[4,0],[4,4],[0,4],[0,0]]]]}'
@@ -363,8 +396,36 @@ def main():
         iters=1000,
     )
 
+    if HAVE_SHAPELY2:
+        import numpy as np
+
+        batch_size = 1000
+        togo_batch = [g_togo_a] * batch_size
+        shp_batch = np.repeat(np.array([g_shp_a], dtype=object), batch_size)
+
+        def togo_intersects_batch():
+            return np.fromiter(
+                (geom.intersects(geom) for geom in togo_batch),
+                dtype=np.bool_,
+                count=batch_size,
+            )
+
+        expected = shapely.intersects(shp_batch, shp_batch)
+        if not np.array_equal(togo_intersects_batch(), expected):
+            raise AssertionError("ToGo and Shapely bulk intersects results differ")
+
+        bench_case(
+            "bulk intersects (self, batch n=1000; Shapely vectorized)",
+            togo_intersects_batch,
+            lambda: shapely.intersects(shp_batch, shp_batch),
+            iters=100,
+            warmup=20,
+        )
+    else:
+        print("- bulk intersects skipped (requires Shapely 2.x vectorized API)")
+
     # Line length
-    line_points = [(i, (i * i) % 10) for i in range(0, 200)]
+    line_points = [(i, (i * i) % 10) for i in range(200)]
     togo_line = LineString(line_points)
     shp_line = ShpLineString(line_points)
     bench_case(
@@ -938,7 +999,7 @@ def main():
 
     def drop_z_point():
         return (
-            ShpPoint([(x, y) for x, y, *_ in [shp_force_2d_point.coords[0]]][0])
+            ShpPoint(next((x, y) for x, y, *_ in [shp_force_2d_point.coords[0]]))
             if hasattr(shp_force_2d_point, "has_z")
             else shp_force_2d_point
         )

@@ -6,7 +6,7 @@ preventing segmentation faults and memory errors when using operations like
 centroid, buffer, etc.
 """
 
-from togo import Ring, Polygon
+from togo import Polygon, Ring
 
 
 class TestUnclosedRingAutoClose:
@@ -205,8 +205,5 @@ class TestOperationsOnAutoClosedRings:
         }
 
         for op_name, op_func in operations.items():
-            try:
-                result = op_func(ring)
-                assert result is not None, f"Operation {op_name} returned None"
-            except Exception as e:
-                raise AssertionError(f"Operation {op_name} failed: {e}")
+            result = op_func(ring)
+            assert result is not None, f"Operation {op_name} returned None"
