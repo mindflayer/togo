@@ -19,19 +19,19 @@ from togo import BaseGeometry
 ### Point
 ```python
 p = Point(1.0, 2.0)
-p.x, p.y           # Access coordinates
-p.coords           # [(1.0, 2.0)]
-p.bounds           # (1.0, 2.0, 1.0, 2.0)
-p.geom_type        # 'Point'
+p.x, p.y  # Access coordinates
+p.coords  # [(1.0, 2.0)]
+p.bounds  # (1.0, 2.0, 1.0, 2.0)
+p.geom_type  # 'Point'
 ```
 
 ### LineString
 ```python
 line = LineString([(0, 0), (1, 1), (2, 2)])
-line.coords        # List of coordinates
-line.bounds        # (minx, miny, maxx, maxy)
-line.length        # Length of line
-line.geom_type     # 'LineString'
+line.coords  # List of coordinates
+line.bounds  # (minx, miny, maxx, maxy)
+line.length  # Length of line
+line.geom_type  # 'LineString'
 ```
 
 ### Polygon
@@ -46,11 +46,11 @@ poly = Polygon(exterior)
 poly = Polygon(exterior, holes=[hole])
 
 # Properties
-poly.area          # Polygon area
-poly.bounds        # Bounding box
-poly.exterior      # Get exterior LinearRing (also LineString-compatible)
-poly.interiors     # List of holes
-poly.geom_type     # 'Polygon'
+poly.area  # Polygon area
+poly.bounds  # Bounding box
+poly.exterior  # Get exterior LinearRing (also LineString-compatible)
+poly.interiors  # List of holes
+poly.geom_type  # 'Polygon'
 ```
 
 ## Parse from Different Formats
@@ -68,7 +68,9 @@ geom = from_geojson('{"type":"Point","coordinates":[1,2]}')
 geom = from_wkb(wkb_bytes)
 
 # Multi geometries are materialized as concrete classes when determinable
-mp = from_geojson('{"type":"MultiPolygon","coordinates":[[[[0,0],[1,0],[1,1],[0,1],[0,0]]]]}')
+mp = from_geojson(
+    '{"type":"MultiPolygon","coordinates":[[[[0,0],[1,0],[1,1],[0,1],[0,0]]]]}'
+)
 type(mp).__name__  # 'MultiPolygon'
 ```
 
@@ -102,14 +104,14 @@ poly = Polygon([(0, 0), (10, 0), (10, 10), (0, 10), (0, 0)])
 point = Point(5, 5)
 
 # Predicates (wrapper objects accepted directly)
-poly.contains(point)                 # Point in polygon?
-poly.intersects(poly)                # Overlap?
-poly.equals(poly)                    # Same geometry?
-poly.disjoint(poly)                  # No overlap?
-point.within(poly)                   # Inside?
-poly.covers(point)                   # Covers?
-point.coveredby(poly)                # Covered by?
-poly.touches(poly)                   # Touch?
+poly.contains(point)  # Point in polygon?
+poly.intersects(poly)  # Overlap?
+poly.equals(poly)  # Same geometry?
+poly.disjoint(poly)  # No overlap?
+point.within(poly)  # Inside?
+poly.covers(point)  # Covers?
+point.coveredby(poly)  # Covered by?
+poly.touches(poly)  # Touch?
 
 # Geometry-level predicates also accept wrappers directly
 poly_geom = poly.as_geometry()
@@ -122,9 +124,9 @@ poly_geom.contains(point)
 ring = Ring([(0, 0), (10, 0), (10, 10), (0, 10), (0, 0)])
 
 # Shapely-style helpers exposed via the ring's geometry view
-ring.intersects(Point(5, 5))   # True
-ring.boundary.geom_type         # 'LineString'
-ring.boundary.length            # perimeter of the ring
+ring.intersects(Point(5, 5))  # True
+ring.boundary.geom_type  # 'LineString'
+ring.boundary.length  # perimeter of the ring
 ```
 
 ## LineString Projection
@@ -133,13 +135,13 @@ ring.boundary.length            # perimeter of the ring
 line = LineString([(0, 0), (10, 0)])
 p = Point(5, 3)
 
-line.project(p)                       # 5.0 (distance along line)
-line.project(p, normalized=True)      # 0.5 (fraction of line length)
+line.project(p)  # 5.0 (distance along line)
+line.project(p, normalized=True)  # 0.5 (fraction of line length)
 
 # Geometry values that are line-like also support project()
 line_geom = line.as_geometry()
-line_geom.project(p)                  # 5.0
-line_geom.project(p, normalized=True) # 0.5
+line_geom.project(p)  # 5.0
+line_geom.project(p, normalized=True)  # 0.5
 ```
 
 ## Multi-Geometries
@@ -156,8 +158,10 @@ lines = [LineString([(0, 0), (1, 1)]), LineString([(2, 2), (3, 3)])]
 multi = MultiLineString(lines)
 
 # MultiPolygon
-polys = [Polygon([(0, 0), (1, 0), (1, 1), (0, 1), (0, 0)]),
-         Polygon([(2, 2), (3, 2), (3, 3), (2, 3), (2, 2)])]
+polys = [
+    Polygon([(0, 0), (1, 0), (1, 1), (0, 1), (0, 0)]),
+    Polygon([(2, 2), (3, 2), (3, 3), (2, 3), (2, 2)]),
+]
 multi = MultiPolygon(polys)
 
 # GeometryCollection
@@ -169,8 +173,8 @@ parts = collection.geoms
 len(parts)
 
 # Collection geometries implement len() directly
-len(collection)   # 2
-len(multi)        # size of the corresponding Multi*
+len(collection)  # 2
+len(multi)  # size of the corresponding Multi*
 
 # Single-part Geometry values also expose singleton .geoms for mixed-result flows
 single = LineString([(0, 0), (2, 0)]).intersection(
@@ -184,8 +188,8 @@ len(single.geoms)  # 1
 ```python
 from togo import Geometry
 
-bool(Geometry("LINESTRING(0 0, 1 1)", fmt="wkt"))       # True
-bool(Geometry("GEOMETRYCOLLECTION EMPTY", fmt="wkt"))   # False
+bool(Geometry("LINESTRING(0 0, 1 1)", fmt="wkt"))  # True
+bool(Geometry("GEOMETRYCOLLECTION EMPTY", fmt="wkt"))  # False
 ```
 
 ## shape() and box()
@@ -205,12 +209,12 @@ rect = box(0, 0, 10, 5)
 All geometries support:
 
 ```python
-geom.geom_type     # String: 'Point', 'LineString', 'Polygon', etc.
-geom.bounds        # Tuple: (minx, miny, maxx, maxy)
-geom.is_empty      # Boolean: True if geometry is empty
-geom.is_valid      # Boolean: True if geometry is valid
-geom.wkt           # String: WKT representation
-geom.wkb           # Bytes: WKB representation
+geom.geom_type  # String: 'Point', 'LineString', 'Polygon', etc.
+geom.bounds  # Tuple: (minx, miny, maxx, maxy)
+geom.is_empty  # Boolean: True if geometry is empty
+geom.is_valid  # Boolean: True if geometry is valid
+geom.wkt  # String: WKT representation
+geom.wkb  # Bytes: WKB representation
 geom.__geo_interface__  # Dict: GeoJSON-like
 
 # Point Geometry results expose x/y (e.g., centroid outputs)
@@ -234,6 +238,7 @@ print(center.to_wkt())  # 'POINT(2 2)'
 
 # Convex Hull - smallest convex geometry enclosing all points
 from togo import MultiPoint
+
 points = MultiPoint([(0, 0), (1, 1), (0, 2), (2, 2), (3, 1), (1, 0)])
 hull = points.convex_hull  # Property access
 # Or: hull = convex_hull(points)  # Module-level function
@@ -333,16 +338,9 @@ poly = Poly(Ring([...]))
 - **Documentation:** See `SHAPELY_API.md`
 - **Examples:** See `examples/shapely_api_demo.py`
 - **Tests:** See `tests/test_shapely_api.py`
-- **Implementation:** See `IMPLEMENTATION_SUMMARY.md`
-
 ## Key Differences from Shapely
 
 | Feature | Shapely | ToGo |
 |---------|---------|------|
 | Predicates | Work on shapes directly | Work on wrapper objects directly |
 | Multi-geometries | Class-based | Class-based (`isinstance` works) |
-
----
-
-**Status:** Production Ready ✅
-**Last Updated:** June 8, 2026

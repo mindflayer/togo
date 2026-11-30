@@ -76,21 +76,16 @@ poly1 = Polygon([(0, 0), (3, 0), (3, 3), (0, 3), (0, 0)])
 poly2 = Polygon([(2, 2), (5, 2), (5, 5), (2, 5), (2, 2)])
 test_point = Point(1, 1)
 
-# Convert to Geometry objects for predicates
-geom1 = poly1.as_geometry()
-geom2 = poly2.as_geometry()
-pt_geom = test_point.as_geometry()
-
 print(f"Polygon 1 bounds: {poly1.bounds}")
 print(f"Polygon 2 bounds: {poly2.bounds}")
 print(f"Test point: {test_point.coords}")
 
 print("\nPredicate results:")
-print(f"  poly1.intersects(poly2): {geom1.intersects(geom2)}")
-print(f"  poly1.contains(point): {geom1.contains(pt_geom)}")
-print(f"  poly2.contains(point): {geom2.contains(pt_geom)}")
-print(f"  poly1.touches(poly2): {geom1.touches(geom2)}")
-print(f"  poly1.equals(poly2): {geom1.equals(geom2)}")
+print(f"  poly1.intersects(poly2): {poly1.intersects(poly2)}")
+print(f"  poly1.contains(point): {poly1.contains(test_point)}")
+print(f"  poly2.contains(point): {poly2.contains(test_point)}")
+print(f"  poly1.touches(poly2): {poly1.touches(poly2)}")
+print(f"  poly1.equals(poly2): {poly1.equals(poly2)}")
 
 # Example 6: Working with properties
 print("\n6. Geometry Properties:")
