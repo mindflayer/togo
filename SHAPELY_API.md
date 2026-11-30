@@ -16,10 +16,10 @@ poly = Polygon([(0, 0), (4, 0), (4, 4), (0, 4), (0, 0)])
 
 # Access Shapely-compatible properties
 print(point.geom_type)  # 'Point'
-print(point.bounds)     # (1.0, 2.0, 1.0, 2.0)
-print(line.length)      # 2.828...
-print(poly.area)        # 16.0
-print(poly.centroid)    # Point geometry (centroid)
+print(point.bounds)  # (1.0, 2.0, 1.0, 2.0)
+print(line.length)  # 2.828...
+print(poly.area)  # 16.0
+print(poly.centroid)  # Point geometry (centroid)
 
 # Use module-level functions
 geom = from_wkt("POINT (1 2)")
@@ -43,20 +43,29 @@ ToGo provides the following Shapely-compatible class names:
 - `BaseGeometry` - Shapely-style base-type check target for concrete ToGo geometry classes (`Geometry`, `Point`, `LineString`, `Polygon`, `Multi*`, `GeometryCollection`)
 
 ```python
-from togo import BaseGeometry, MultiPolygon, MultiLineString, Geometry, Point, Polygon, Poly, Ring
+from togo import (
+    BaseGeometry,
+    MultiPolygon,
+    MultiLineString,
+    Geometry,
+    Point,
+    Polygon,
+    Poly,
+    Ring,
+)
 
-poly1 = Poly(Ring([(0,0), (1,0), (1,1), (0,1), (0,0)]))
+poly1 = Poly(Ring([(0, 0), (1, 0), (1, 1), (0, 1), (0, 0)]))
 mp = MultiPolygon([poly1])
 print(isinstance(mp, MultiPolygon))  # True
-print(isinstance(mp, Geometry))      # True
+print(isinstance(mp, Geometry))  # True
 print(isinstance(mp, BaseGeometry))  # True
 
 pt = Point(1, 2)
 poly = Polygon([(0, 0), (1, 0), (1, 1), (0, 0)])
-print(isinstance(pt, BaseGeometry))    # True
+print(isinstance(pt, BaseGeometry))  # True
 print(isinstance(poly, BaseGeometry))  # True
 
-mls = MultiLineString([[(0,0), (1,1)]])
+mls = MultiLineString([[(0, 0), (1, 1)]])
 print(isinstance(mls, MultiLineString))  # True
 ```
 
@@ -69,22 +78,22 @@ from togo import Point
 p = Point(1.5, 2.5)
 
 # Shapely-compatible properties
-print(p.geom_type)         # 'Point'
-print(p.x)                 # 1.5
-print(p.y)                 # 2.5
-print(p.coords)            # [(1.5, 2.5)]  — indexable sequence
-print(p.coords[0])         # (1.5, 2.5)
-print(len(p.coords))       # 1
-print(p.bounds)            # (1.5, 2.5, 1.5, 2.5)
-print(p.is_empty)          # False
-print(p.is_valid)          # True
-print(p.wkt)               # 'POINT(1.5 2.5)'
-print(p.wkb)               # bytes object
-print(p.__geo_interface__) # {'type': 'Point', 'coordinates': [1.5, 2.5]}
+print(p.geom_type)  # 'Point'
+print(p.x)  # 1.5
+print(p.y)  # 2.5
+print(p.coords)  # [(1.5, 2.5)]  — indexable sequence
+print(p.coords[0])  # (1.5, 2.5)
+print(len(p.coords))  # 1
+print(p.bounds)  # (1.5, 2.5, 1.5, 2.5)
+print(p.is_empty)  # False
+print(p.is_valid)  # True
+print(p.wkt)  # 'POINT(1.5 2.5)'
+print(p.wkb)  # bytes object
+print(p.__geo_interface__)  # {'type': 'Point', 'coordinates': [1.5, 2.5]}
 
 # Equality
-print(Point(1.5, 2.5) == Point(1.5, 2.5))   # True
-print(Point(1.5, 2.5) == Point(0.0, 0.0))    # False
+print(Point(1.5, 2.5) == Point(1.5, 2.5))  # True
+print(Point(1.5, 2.5) == Point(0.0, 0.0))  # False
 ```
 
 ### LineString
@@ -96,33 +105,34 @@ from togo import LineString
 line = LineString([(0, 0), (1, 1), (2, 2), (3, 3)])
 
 # Shapely-compatible properties
-print(line.geom_type)          # 'LineString'
-print(line.coords)             # [(0, 0), (1, 1), (2, 2), (3, 3)]  — indexable sequence
-print(line.coords[0])          # (0, 0)
-print(line.coords[-1])         # (3, 3)
-print(len(line.coords))        # 4
-print(line.bounds)             # (0, 0, 3, 3)
-print(line.is_empty)           # False
-print(line.is_valid)           # True
-print(line.length)             # 4.242... (property)
-print(line.wkt)                # 'LINESTRING(0 0,1 1,2 2,3 3)'
-print(line.wkb)                # bytes object
+print(line.geom_type)  # 'LineString'
+print(line.coords)  # [(0, 0), (1, 1), (2, 2), (3, 3)]  — indexable sequence
+print(line.coords[0])  # (0, 0)
+print(line.coords[-1])  # (3, 3)
+print(len(line.coords))  # 4
+print(line.bounds)  # (0, 0, 3, 3)
+print(line.is_empty)  # False
+print(line.is_valid)  # True
+print(line.length)  # 4.242... (property)
+print(line.wkt)  # 'LINESTRING(0 0,1 1,2 2,3 3)'
+print(line.wkb)  # bytes object
 print(line.__geo_interface__)  # GeoJSON-like dict
 
 # project(point) — distance along line to nearest projected point (Shapely-compatible)
 from togo import Point
+
 line = LineString([(0, 0), (10, 0)])
-print(line.project(Point(5, 3).as_geometry()))   # 5.0 — projects perpendicularly
-print(line.project(Point(0, 0).as_geometry()))   # 0.0 — start of line
+print(line.project(Point(5, 3).as_geometry()))  # 5.0 — projects perpendicularly
+print(line.project(Point(0, 0).as_geometry()))  # 0.0 — start of line
 print(line.project(Point(10, 0).as_geometry()))  # 10.0 — end of line
 
 # project(..., normalized=True) — fraction in [0.0, 1.0]
-print(line.project(Point(5, 0).as_geometry(), normalized=True))   # 0.5
+print(line.project(Point(5, 0).as_geometry(), normalized=True))  # 0.5
 print(line.project(Point(10, 0).as_geometry(), normalized=True))  # 1.0
 
 # Geometry objects that are line-like also support project()
 line_geom = line.as_geometry()
-print(line_geom.project(Point(5, 3)))                   # 5.0
+print(line_geom.project(Point(5, 3)))  # 5.0
 print(line_geom.project(Point(5, 3), normalized=True))  # 0.5
 ```
 
@@ -140,26 +150,26 @@ hole = [(1, 1), (3, 1), (3, 3), (1, 3), (1, 1)]
 poly_with_hole = Polygon(exterior, holes=[hole])
 
 # Shapely-compatible properties
-print(poly.geom_type)         # 'Polygon'
-print(poly.bounds)            # (0, 0, 4, 4)
-print(poly.area)              # 16.0
-print(poly.centroid)          # Point geometry (center of mass; concrete Point when non-empty)
-print(poly.is_empty)          # False
-print(poly.is_valid)          # True
-print(poly.exterior)          # LinearRing object (also LineString-compatible)
-print(poly.interiors)         # List of Ring objects (holes)
-print(poly.boundary)          # LineString (no holes) or MultiLineString (with holes)
-print(poly.wkt)               # 'POLYGON((0 0,4 0,4 4,0 4,0 0))'
-print(poly.wkb)               # bytes object
-print(poly.__geo_interface__) # GeoJSON-like dict
+print(poly.geom_type)  # 'Polygon'
+print(poly.bounds)  # (0, 0, 4, 4)
+print(poly.area)  # 16.0
+print(poly.centroid)  # Point geometry (center of mass; concrete Point when non-empty)
+print(poly.is_empty)  # False
+print(poly.is_valid)  # True
+print(poly.exterior)  # LinearRing object (also LineString-compatible)
+print(poly.interiors)  # List of Ring objects (holes)
+print(poly.boundary)  # LineString (no holes) or MultiLineString (with holes)
+print(poly.wkt)  # 'POLYGON((0 0,4 0,4 4,0 4,0 0))'
+print(poly.wkb)  # bytes object
+print(poly.__geo_interface__)  # GeoJSON-like dict
 
 # intersects() — accepts wrapper objects directly (Shapely-compatible)
 other = Polygon([(3, 3), (5, 3), (5, 5), (3, 5), (3, 3)])
-print(poly.intersects(other))   # True (touching at corner)
+print(poly.intersects(other))  # True (touching at corner)
 
 # from_bounds() — create a rectangle from a bounding box (Shapely-compatible)
 bbox = Polygon.from_bounds(0, 0, 10, 5)
-print(bbox.area)    # 50.0
+print(bbox.area)  # 50.0
 print(bbox.bounds)  # (0.0, 0.0, 10.0, 5.0)
 ```
 
@@ -192,10 +202,14 @@ pt = from_geojson('{"type":"Point","coordinates":[1,2]}')
 print(type(pt).__name__)  # Point
 
 poly = from_geojson('{"type":"Polygon","coordinates":[[[0,0],[1,0],[1,1],[0,0]]]}')
-print(type(poly).__name__)  # Geometry (use shape() for concrete Polygon materialization)
+print(
+    type(poly).__name__
+)  # Geometry (use shape() for concrete Polygon materialization)
 
 # Multi geometries are materialized directly
-mp = from_geojson('{"type":"MultiPolygon","coordinates":[[[[0,0],[1,0],[1,1],[0,1],[0,0]]]]}')
+mp = from_geojson(
+    '{"type":"MultiPolygon","coordinates":[[[[0,0],[1,0],[1,1],[0,1],[0,0]]]]}'
+)
 print(type(mp).__name__)  # MultiPolygon
 ```
 
@@ -215,7 +229,7 @@ print(type(poly).__name__)  # Polygon
 # box() from bounds
 rect = box(0, 0, 3, 2)
 print(rect.geom_type)  # 'Polygon'
-print(rect.bounds)     # (0.0, 0.0, 3.0, 2.0)
+print(rect.bounds)  # (0.0, 0.0, 3.0, 2.0)
 ```
 
 ### Serialization Functions
@@ -251,7 +265,7 @@ poly1 = Polygon([(0, 0), (2, 0), (2, 2), (0, 2), (0, 0)])
 poly2 = Polygon([(1, 1), (3, 1), (3, 3), (1, 3), (1, 1)])
 union = unary_union([poly1, poly2])
 print(union.geom_type)  # 'Polygon'
-print(union.area)       # 7.0 (merged area)
+print(union.area)  # 7.0 (merged area)
 
 # Non-overlapping → MultiPolygon
 poly3 = Polygon([(10, 10), (11, 10), (11, 11), (10, 11), (10, 10)])
@@ -274,7 +288,7 @@ from togo import force_2d, from_wkt
 geom = from_wkt("POINT ZM (1 2 3 4)")
 geom2d = force_2d(geom)
 print(geom2d.geom_type)  # 'Point'
-print(geom2d.coords)     # [(1.0, 2.0)]
+print(geom2d.coords)  # [(1.0, 2.0)]
 ```
 
 The `force_2d()` helper:
@@ -297,17 +311,17 @@ All geometry types support these Shapely-compatible properties:
 from togo import Geometry
 
 geom = Geometry("POINT(1 2)", fmt="wkt")
-print(geom.geom_type)          # String: 'Point', 'LineString', 'Polygon', etc.
-print(geom.bounds)             # Tuple: (minx, miny, maxx, maxy)
-print(geom.is_empty)           # Boolean: True if geometry is empty (property)
-print(geom.is_valid)           # Boolean: True if geometry is valid (property)
-print(geom.wkt)                # String: WKT representation
-print(geom.wkb)                # Bytes: WKB representation
+print(geom.geom_type)  # String: 'Point', 'LineString', 'Polygon', etc.
+print(geom.bounds)  # Tuple: (minx, miny, maxx, maxy)
+print(geom.is_empty)  # Boolean: True if geometry is empty (property)
+print(geom.is_valid)  # Boolean: True if geometry is valid (property)
+print(geom.wkt)  # String: WKT representation
+print(geom.wkb)  # Bytes: WKB representation
 print(geom.__geo_interface__)  # Dict: GeoJSON-like interface
 
 # Point-like Geometry results expose x/y like Shapely
 centroid = Geometry("POLYGON((0 0,4 0,4 4,0 4,0 0))", fmt="wkt").centroid
-print(centroid.geom_type)      # 'Point'
+print(centroid.geom_type)  # 'Point'
 print(centroid.x, centroid.y)  # 2.0 2.0
 ```
 
@@ -318,26 +332,26 @@ from togo import Point, LineString, Polygon
 
 # Point
 point = Point(1, 2)
-print(point.x)               # x coordinate
-print(point.y)               # y coordinate
-print(point.coords)          # [(x, y)] — indexable, len() works
-print(point.coords[0])       # (x, y)
+print(point.x)  # x coordinate
+print(point.y)  # y coordinate
+print(point.coords)  # [(x, y)] — indexable, len() works
+print(point.coords[0])  # (x, y)
 
 # LineString
 line = LineString([(0, 0), (1, 1), (2, 2)])
-print(line.coords)           # List of (x, y) tuples — indexable, len() works
-print(line.coords[0])        # first coordinate
-print(line.coords[-1])       # last coordinate
-print(line.length)           # Float: length of line (property)
-print(line.project(point))   # Float: distance along line to projected point
+print(line.coords)  # List of (x, y) tuples — indexable, len() works
+print(line.coords[0])  # first coordinate
+print(line.coords[-1])  # last coordinate
+print(line.length)  # Float: length of line (property)
+print(line.project(point))  # Float: distance along line to projected point
 
 # Polygon
 poly = Polygon([(0, 0), (2, 0), (2, 2), (0, 2), (0, 0)])
-print(poly.area)             # Float: area of polygon
-print(poly.exterior)         # LinearRing: exterior ring (LineString-compatible)
-print(poly.interiors)        # List[Ring]: list of holes
-print(poly.centroid)         # Point: center of mass
-print(poly.boundary)         # LineString: exterior ring as a line
+print(poly.area)  # Float: area of polygon
+print(poly.exterior)  # LinearRing: exterior ring (LineString-compatible)
+print(poly.interiors)  # List[Ring]: list of holes
+print(poly.centroid)  # Point: center of mass
+print(poly.boundary)  # LineString: exterior ring as a line
 print(poly_with_hole.boundary)  # MultiLineString: exterior + interior rings
 
 line = LineString([(1, 2), (5, 2), (8, 9)])
@@ -397,13 +411,13 @@ print(poly1.intersects(point))  # True
 # Geometry-level predicates also accept wrappers directly
 geom1 = from_wkt("POLYGON((0 0, 2 0, 2 2, 0 2, 0 0))")
 print(geom1.intersects(poly2))  # True  — no .as_geometry() needed
-print(geom1.contains(point))    # True
-print(geom1.equals(poly1))      # True
-print(geom1.disjoint(poly2))    # False
-print(geom1.touches(poly2))     # False
-print(geom1.within(poly2))      # False
-print(geom1.covers(point))      # True
-print(geom1.coveredby(poly2))    # False
+print(geom1.contains(point))  # True
+print(geom1.equals(poly1))  # True
+print(geom1.disjoint(poly2))  # False
+print(geom1.touches(poly2))  # False
+print(geom1.within(poly2))  # False
+print(geom1.covers(point))  # True
+print(geom1.coveredby(poly2))  # False
 ```
 
 The same forwarding behavior applies to operations and line-reference helpers,
@@ -416,13 +430,13 @@ The low-level `Ring` class also exposes `intersects()` directly:
 from togo import Ring, Point
 
 ring = Ring([(0, 0), (10, 0), (10, 10), (0, 10), (0, 0)])
-print(ring.intersects(Point(5, 5)))   # True
-print(ring.intersects(Point(20, 20))) # False
+print(ring.intersects(Point(5, 5)))  # True
+print(ring.intersects(Point(20, 20)))  # False
 
 # Ring also exposes a Shapely-style boundary property via its Polygon view
 boundary = ring.boundary
 print(boundary.geom_type)  # 'LineString'
-print(boundary.length)      # perimeter of the ring
+print(boundary.length)  # perimeter of the ring
 ```
 
 ## Geometric Operations
@@ -448,8 +462,8 @@ print(zone.geom_type)
 ring = Ring([(0, 0), (10, 0), (10, 10), (0, 10), (0, 0)])
 poly = Polygon(ring)
 
-expanded = poly.buffer(2.0)   # Expand outward
-shrunk = poly.buffer(-1.0)    # Shrink inward
+expanded = poly.buffer(2.0)  # Expand outward
+shrunk = poly.buffer(-1.0)  # Shrink inward
 print(expanded.area)
 print(shrunk.area)
 
@@ -457,10 +471,10 @@ print(shrunk.area)
 geom = Polygon([(0, 0), (10, 0), (10, 10), (0, 10), (0, 0)]).as_geometry()
 buffered = geom.buffer(
     distance=2.0,
-    quad_segs=16,      # Segments per quadrant
-    cap_style=1,        # 1=round, 2=flat, 3=square (for lines)
-    join_style=1,       # 1=round, 2=mitre, 3=bevel
-    mitre_limit=5.0     # For mitre joins
+    quad_segs=16,  # Segments per quadrant
+    cap_style=1,  # 1=round, 2=flat, 3=square (for lines)
+    join_style=1,  # 1=round, 2=mitre, 3=bevel
+    mitre_limit=5.0,  # For mitre joins
 )
 print(buffered.geom_type)
 ```
@@ -480,10 +494,9 @@ simplified_line = line.simplify(0.5, preserve_topology=True)
 print(simplified_line.length)
 
 # Simplify a polygon with topology preservation (default)
-poly = Polygon([
-    (0, 0), (0.1, 0), (0.2, 0), (1, 0),
-    (2, 0), (2, 1), (2, 2), (1, 2), (0, 2), (0, 0)
-])
+poly = Polygon(
+    [(0, 0), (0.1, 0), (0.2, 0), (1, 0), (2, 0), (2, 1), (2, 2), (1, 2), (0, 2), (0, 0)]
+)
 simplified_poly = poly.simplify(0.5)  # preserve_topology=True by default
 print(simplified_poly.geom_type)
 
@@ -494,8 +507,8 @@ print(rough_poly.geom_type)
 # Via Geometry object
 geom = LineString([(0, 0), (0.1, 0.1), (1, 1), (1.1, 1.1), (2, 2)]).as_geometry()
 simplified_geom = geom.simplify(
-    tolerance=0.5,          # Max distance from original coordinates
-    preserve_topology=True  # Preserve topology (default)
+    tolerance=0.5,  # Max distance from original coordinates
+    preserve_topology=True,  # Preserve topology (default)
 )
 print(simplified_geom.geom_type)
 ```
@@ -519,7 +532,7 @@ poly1 = Polygon([(0, 0), (2, 0), (2, 2), (0, 2), (0, 0)])
 poly2 = Polygon([(1, 1), (3, 1), (3, 3), (1, 3), (1, 1)])
 result = poly1.intersection(poly2)
 print(result.geom_type)  # 'Polygon'
-print(result.area)       # 1.0 (1x1 square)
+print(result.area)  # 1.0 (1x1 square)
 
 # Module-level function (Shapely-compatible)
 print(intersection(poly1, poly2).geom_type)
@@ -529,7 +542,7 @@ line = LineString([(0, 1), (3, 1)])
 poly = Polygon([(1, 0), (2, 0), (2, 2), (1, 2), (1, 0)])
 line_result = line.intersection(poly)
 print(line_result.geom_type)  # 'LineString'
-print(line_result.length)     # 1.0
+print(line_result.length)  # 1.0
 
 # Point in polygon
 point = Point(1.5, 1.5)
@@ -540,7 +553,7 @@ print(point_result.geom_type)  # 'Point'
 # Non-intersecting geometries return empty
 poly1 = Polygon([(0, 0), (1, 0), (1, 1), (0, 1), (0, 0)])
 poly2 = Polygon([(5, 5), (6, 5), (6, 6), (5, 6), (5, 5)])
-print(intersection(poly1, poly2).is_empty)   # True
+print(intersection(poly1, poly2).is_empty)  # True
 
 # Via Geometry object
 geom1 = Polygon([(0, 0), (2, 0), (2, 2), (0, 2), (0, 0)]).as_geometry()
@@ -583,7 +596,7 @@ The `union()` method:
 - Returns empty geometry for invalid Shapely-style inputs such as `None` or unsupported objects on
   wrapper-facing helpers
 - Uses explicit empty-geometry fast-paths
-- Is currently guarded to 2D overlay inputs
+- Accepts 3D inputs and normalizes the overlay result to 2D
 
 The `union()` method follows the same high-level conventions as `intersection()`. A module-level
 `union(g1, g2)` helper is also available and mirrors the Shapely-style API.
@@ -602,18 +615,18 @@ poly2 = Polygon([(1, 1), (3, 1), (3, 3), (1, 3), (1, 1)])
 
 result = poly1.difference(poly2)
 print(result.geom_type)  # 'Polygon' or 'MultiPolygon'
-print(result.area)       # 3.0
+print(result.area)  # 3.0
 
 # Module-level helper (Shapely-compatible)
 result2 = difference(poly1, poly2)
-print(result2.area)      # 3.0
+print(result2.area)  # 3.0
 ```
 
 The `difference()` method:
 - Returns points from the left-hand geometry that are not in the right-hand geometry
 - Accepts wrapper objects directly (e.g. `Polygon`, `LineString`, `Point`)
 - Returns empty geometry for invalid Shapely-style wrapper-facing inputs
-- Uses GEOS overlay and follows the same 2D overlay guardrails as `intersection()` / `union()`
+- Uses GEOS overlay and accepts 3D inputs, normalizing the result to 2D
 
 ### Convex Hull
 
@@ -774,7 +787,7 @@ print(f"Stop is at {road.project(stop.as_geometry()):.1f}m along the road")  # 4
 
 # Polygon.from_bounds() — create a bounding box rectangle
 bbox = Polygon.from_bounds(0, 0, 10, 5)
-print(f"BBox area: {bbox.area}")   # 50.0
+print(f"BBox area: {bbox.area}")  # 50.0
 
 # Polygon.boundary — LineString (no holes) or MultiLineString (with holes)
 print(f"Perimeter via boundary: {poly.boundary.length:.2f}")  # same as poly.length
@@ -782,7 +795,9 @@ print(f"Perimeter via boundary: {poly.boundary.length:.2f}")  # same as poly.len
 # Spatial predicates — no .as_geometry() needed
 other_poly = Polygon([(3, 3), (7, 3), (7, 7), (3, 7), (3, 3)])
 print(f"Intersects: {poly.intersects(other_poly)}")  # True
-print(f"Contains point: {from_wkt('POLYGON((0 0,5 0,5 5,0 5,0 0))').contains(point)}")  # True
+print(
+    f"Contains point: {from_wkt('POLYGON((0 0,5 0,5 5,0 5,0 0))').contains(point)}"
+)  # True
 
 # unary_union — module-level Shapely-compatible function
 poly1 = Polygon([(0, 0), (2, 0), (2, 2), (0, 2), (0, 0)])
@@ -813,14 +828,14 @@ point = Point(0, 0)
 line = LineString([(10, 0), (10, 10)])
 pt1, pt2 = point.nearest_points(line)
 print(f"Nearest on point: ({pt1.x}, {pt1.y})")  # (0.0, 0.0)
-print(f"Nearest on line: ({pt2.x}, {pt2.y})")   # (10.0, 0.0)
+print(f"Nearest on line: ({pt2.x}, {pt2.y})")  # (10.0, 0.0)
 
 # Point to Polygon
 point = Point(0, 0)
 exterior = Ring([(10, 0), (15, 0), (15, 5), (10, 5), (10, 0)])
 poly = Polygon(exterior)
 pt1, pt2 = point.nearest_points(poly)
-print(f"Distance: {((pt2.x - pt1.x)**2 + (pt2.y - pt1.y)**2)**0.5:.2f}")  # 10.0
+print(f"Distance: {((pt2.x - pt1.x) ** 2 + (pt2.y - pt1.y) ** 2) ** 0.5:.2f}")  # 10.0
 
 # Polygon to Polygon
 exterior1 = Ring([(0, 0), (5, 0), (5, 5), (0, 5), (0, 0)])
@@ -828,7 +843,9 @@ poly1 = Polygon(exterior1)
 exterior2 = Ring([(10, 0), (15, 0), (15, 5), (10, 5), (10, 0)])
 poly2 = Polygon(exterior2)
 pt1, pt2 = poly1.nearest_points(poly2)
-print(f"Distance between polygons: {((pt2.x - pt1.x)**2 + (pt2.y - pt1.y)**2)**0.5:.2f}")  # 5.0
+print(
+    f"Distance between polygons: {((pt2.x - pt1.x) ** 2 + (pt2.y - pt1.y) ** 2) ** 0.5:.2f}"
+)  # 5.0
 ```
 
 ### shortest_line() (Shapely v2 API)
@@ -860,7 +877,9 @@ poly2 = Polygon(exterior2)
 shortest = poly1.shortest_line(poly2)
 print(f"Gap between polygons: {shortest.length:.2f}")  # 5.0
 coords = shortest.coords
-print(f"Connects ({coords[0][0]:.1f}, {coords[0][1]:.1f}) to ({coords[1][0]:.1f}, {coords[1][1]:.1f})")
+print(
+    f"Connects ({coords[0][0]:.1f}, {coords[0][1]:.1f}) to ({coords[1][0]:.1f}, {coords[1][1]:.1f})"
+)
 
 # Works with intersecting geometries too (length = 0)
 line1 = LineString([(0, 0), (10, 10)])
@@ -879,17 +898,21 @@ The `transform` function applies a coordinate transformation function to all coo
 ```python
 from togo import transform, Point, LineString, Polygon
 
+
 # Simple translation
 def translate(x, y):
     return x + 10, y + 20
+
 
 point = Point(0, 0)
 translated = transform(translate, point)
 print(translated.coords)  # [(10.0, 20.0)]
 
+
 # Scaling
 def scale(x, y):
     return x * 2, y * 3
+
 
 line = LineString([(0, 0), (1, 1), (2, 2)])
 scaled = transform(scale, line)
@@ -897,10 +920,13 @@ print(scaled.coords)  # [(0.0, 0.0), (2.0, 3.0), (4.0, 6.0)]
 
 # More complex transformations (e.g., rotation)
 import math
+
+
 def rotate_45(x, y):
     angle = math.pi / 4
     cos_a, sin_a = math.cos(angle), math.sin(angle)
     return (x * cos_a - y * sin_a), (x * sin_a + y * cos_a)
+
 
 poly = Polygon([(0, 0), (1, 0), (1, 1), (0, 1), (0, 0)])
 rotated = transform(rotate_45, poly)

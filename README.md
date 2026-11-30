@@ -52,12 +52,12 @@ line = LineString([(0, 0), (1, 1), (2, 2)])
 poly = Polygon([(0, 0), (4, 0), (4, 4), (0, 4), (0, 0)])
 
 # TG-like syntax with Ring and Poly
-ring = Ring([(0,0), (10,0), (10,10), (0,10), (0,0)])
+ring = Ring([(0, 0), (10, 0), (10, 10), (0, 10), (0, 0)])
 polygon = Poly(ring)
 
 # Direct Geometry creation from formats
-geom = Geometry("POINT(1 2)", fmt='wkt')
-geom2 = Geometry('{"type":"Point","coordinates":[1,2]}', fmt='geojson')
+geom = Geometry("POINT(1 2)", fmt="wkt")
+geom2 = Geometry('{"type":"Point","coordinates":[1,2]}', fmt="geojson")
 ```
 
 ### Working with Geometries
@@ -67,16 +67,16 @@ from togo import Point, Polygon
 
 # Access properties (works with both API styles)
 point = Point(1.0, 2.0)
-print(point.geom_type)     # 'Point'
-print(point.bounds)        # (1.0, 2.0, 1.0, 2.0)
-print(point.coords[0])     # (1.0, 2.0)  — indexable coordinate sequence
+print(point.geom_type)  # 'Point'
+print(point.bounds)  # (1.0, 2.0, 1.0, 2.0)
+print(point.coords[0])  # (1.0, 2.0)  — indexable coordinate sequence
 
 poly = Polygon([(0, 0), (4, 0), (4, 4), (0, 4), (0, 0)])
-print(poly.area)           # 16.0
-print(poly.length)         # 16.0
+print(poly.area)  # 16.0
+print(poly.length)  # 16.0
 
 # Convert between formats
-print(point.to_wkt())      # 'POINT (1 2)'
+print(point.to_wkt())  # 'POINT (1 2)'
 print(point.to_geojson())  # '{"type":"Point","coordinates":[1.0,2.0]}'
 
 # Spatial predicates — wrapper objects are accepted directly, no .as_geometry() needed
@@ -88,11 +88,11 @@ if poly.intersects(Polygon([(3, 3), (5, 3), (5, 5), (3, 5), (3, 3)])):
 
 # Polygon.boundary — LineString (no holes) or MultiLineString (with holes)
 boundary = poly.boundary
-print(boundary.length)     # perimeter of polygon
+print(boundary.length)  # perimeter of polygon
 
 # Polygon.from_bounds — create a rectangle from a bounding box
 bbox = Polygon.from_bounds(0, 0, 10, 5)
-print(bbox.area)           # 50.0
+print(bbox.area)  # 50.0
 
 # Centroid (Shapely-compatible)
 centroid = poly.centroid  # Returns a concrete Point for non-empty geometries
@@ -110,6 +110,7 @@ print(len(single.geoms))  # 1
 
 # Convex hull (Shapely-compatible)
 from togo import convex_hull
+
 concave_poly = Polygon([(0, 0), (2, 0), (2, 2), (1, 1), (0, 2), (0, 0)])
 hull = convex_hull(concave_poly)
 print(hull.to_wkt())  # 'POLYGON((0 0,2 0,2 2,0 2,0 0))'
@@ -121,6 +122,7 @@ print(merged.geom_type)
 
 # Shapely-style constructors/helpers
 from togo import shape, box
+
 g1 = shape({"type": "Point", "coordinates": [1, 2]})
 g2 = box(0, 0, 2, 1)
 print(g1.geom_type, g2.geom_type)
@@ -136,17 +138,19 @@ across concrete public geometry classes:
 ```python
 from togo import BaseGeometry, Geometry, MultiPolygon, unary_union, from_wkt
 
-u = unary_union([
-    from_wkt("POLYGON Z ((0 0 1,1 0 1,1 1 1,0 1 1,0 0 1))"),
-    from_wkt("POLYGON Z ((2 0 5,3 0 5,3 1 5,2 1 5,2 0 5))"),
-])
+u = unary_union(
+    [
+        from_wkt("POLYGON Z ((0 0 1,1 0 1,1 1 1,0 1 1,0 0 1))"),
+        from_wkt("POLYGON Z ((2 0 5,3 0 5,3 1 5,2 1 5,2 0 5))"),
+    ]
+)
 
 print(isinstance(u, BaseGeometry))  # True
-print(u.geom_type)                  # 'MultiPolygon'
-print(u.has_z)                      # False (topology normalized to 2D)
+print(u.geom_type)  # 'MultiPolygon'
+print(u.has_z)  # False (topology normalized to 2D)
 
 # Geometry truthiness follows emptiness semantics
-print(bool(u))                      # True
+print(bool(u))  # True
 print(bool(Geometry("GEOMETRYCOLLECTION EMPTY", fmt="wkt")))  # False
 ```
 
@@ -215,7 +219,7 @@ print(seg.intersects(other))  # True or False
 from togo import Line
 
 # Create a line from a list of tuples
-line = Line([(0,0), (1,1), (2,0)])
+line = Line([(0, 0), (1, 1), (2, 0)])
 
 # Get number of points
 print(f"Number of points: {line.num_points}")
@@ -239,7 +243,7 @@ print(f"First point: {line[0].as_tuple()}")
 from togo import Ring
 
 # Create a ring (must be closed)
-ring = Ring([(0,0), (10,0), (10,10), (0,10), (0,0)])
+ring = Ring([(0, 0), (10, 0), (10, 10), (0, 10), (0, 0)])
 
 # Get area and perimeter
 print(f"Area: {ring.area}")
@@ -255,8 +259,9 @@ print(f"Bounding box: {min_pt.as_tuple()}, {max_pt.as_tuple()}")
 
 # Shapely-compatible predicate — no .as_geometry() needed
 from togo import Point
-print(ring.intersects(Point(5, 5)))   # True
-print(ring.intersects(Point(20, 20))) # False
+
+print(ring.intersects(Point(5, 5)))  # True
+print(ring.intersects(Point(20, 20)))  # False
 
 # Shapely-compatible boundary property
 boundary = ring.boundary  # Line (no holes) or MultiLineString (with holes)
@@ -268,8 +273,8 @@ boundary = ring.boundary  # Line (no holes) or MultiLineString (with holes)
 from togo import Poly, Ring, Point
 
 # Create a polygon with one exterior ring and one interior hole
-exterior = Ring([(0,0), (10,0), (10,10), (0,10), (0,0)])
-hole1 = Ring([(1,1), (2,1), (2,2), (1,2), (1,1)])
+exterior = Ring([(0, 0), (10, 0), (10, 10), (0, 10), (0, 0)])
+hole1 = Ring([(1, 1), (2, 1), (2, 2), (1, 2), (1, 1)])
 poly = Poly(exterior, holes=[hole1])
 
 # Get the exterior ring
@@ -285,9 +290,9 @@ print(f"Hole area: {h.area()}")
 
 # A polygon is a geometry, so you can use geometry methods
 geom = poly.as_geometry()
-print(f"Contains point (5,5): {geom.contains(Point(5,5).as_geometry())}")
+print(f"Contains point (5,5): {geom.contains(Point(5, 5).as_geometry())}")
 # Point is inside the hole, so it is not contained by the polygon
-print(f"Contains point (1.5,1.5): {geom.contains(Point(1.5,1.5).as_geometry())}")
+print(f"Contains point (1.5,1.5): {geom.contains(Point(1.5, 1.5).as_geometry())}")
 ```
 
 ### MultiGeometries
@@ -298,22 +303,23 @@ All multi-geometries are real Python classes, so `isinstance()` checks work corr
 from togo import MultiPoint, MultiLineString, MultiPolygon, Poly, Ring, Geometry
 
 # MultiPolygon — real class, supports isinstance
-poly1 = Poly(Ring([(0,0), (1,0), (1,1), (0,1), (0,0)]))
-poly2 = Poly(Ring([(2,2), (3,2), (3,3), (2,3), (2,2)]))
+poly1 = Poly(Ring([(0, 0), (1, 0), (1, 1), (0, 1), (0, 0)]))
+poly2 = Poly(Ring([(2, 2), (3, 2), (3, 3), (2, 3), (2, 2)]))
 multi_poly = MultiPolygon([poly1, poly2])
 print(isinstance(multi_poly, MultiPolygon))  # True
-print(isinstance(multi_poly, Geometry))      # True
+print(isinstance(multi_poly, Geometry))  # True
 
 # MultiLineString — real class, supports isinstance
-multi_line = MultiLineString([[(0,0), (1,1)], [(2,2), (3,3)]])
+multi_line = MultiLineString([[(0, 0), (1, 1)], [(2, 2), (3, 3)]])
 print(isinstance(multi_line, MultiLineString))  # True
 
 # MultiPoint — real class, supports isinstance
-multi_point = MultiPoint([(0,0), (1,1), (2,2)])
+multi_point = MultiPoint([(0, 0), (1, 1), (2, 2)])
 print(isinstance(multi_point, MultiPoint))  # True
 
 # GeometryCollection — real class, supports isinstance
 from togo import GeometryCollection
+
 collection = GeometryCollection([multi_point, multi_line])
 print(isinstance(collection, GeometryCollection))  # True
 
@@ -338,22 +344,22 @@ from togo import LineString, Point
 line = LineString([(0, 0), (10, 0)])
 
 # Distance to the start: 0.0
-print(line.project(Point(0, 0).as_geometry()))   # 0.0
+print(line.project(Point(0, 0).as_geometry()))  # 0.0
 
 # Distance to the midpoint: 5.0
-print(line.project(Point(5, 0).as_geometry()))   # 5.0
+print(line.project(Point(5, 0).as_geometry()))  # 5.0
 
 # Point above the midpoint still projects to 5.0
-print(line.project(Point(5, 3).as_geometry()))   # 5.0
+print(line.project(Point(5, 3).as_geometry()))  # 5.0
 
 # Normalized distance in [0.0, 1.0]
-print(line.project(Point(5, 0).as_geometry(), normalized=True))   # 0.5
+print(line.project(Point(5, 0).as_geometry(), normalized=True))  # 0.5
 print(line.project(Point(10, 0).as_geometry(), normalized=True))  # 1.0
 
 # Geometry values that are line-like also support project()
 line_geom = line.as_geometry()
-print(line_geom.project(Point(5, 3)))                    # 5.0
-print(line_geom.project(Point(5, 3), normalized=True))   # 0.5
+print(line_geom.project(Point(5, 3)))  # 5.0
+print(line_geom.project(Point(5, 3), normalized=True))  # 0.5
 ```
 
 ## Polygon Indexing
@@ -379,19 +385,20 @@ Togo integrates with the [tgx](https://github.com/tidwall/tgx) extension and [li
 from togo import Polygon, unary_union
 
 # Create several polygons using the Shapely-compatible constructor
-poly1 = Polygon([(0,0), (2,0), (2,2), (0,2), (0,0)])
-poly2 = Polygon([(1,1), (3,1), (3,3), (1,3), (1,1)])
+poly1 = Polygon([(0, 0), (2, 0), (2, 2), (0, 2), (0, 0)])
+poly2 = Polygon([(1, 1), (3, 1), (3, 3), (1, 3), (1, 1)])
 
 # Module-level unary_union — accepts Polygon wrapper objects directly
 union = unary_union([poly1, poly2])
 
 # The result is a single geometry representing the union
-print(union.geom_type)   # 'Polygon'
+print(union.geom_type)  # 'Polygon'
 print(union.to_wkt())
 
 # Works with mixed types (Poly, Polygon, Geometry, etc.)
 from togo import Poly, Ring, Geometry
-poly3 = Poly(Ring([(5,0), (7,0), (7,2), (5,2), (5,0)]))
+
+poly3 = Poly(Ring([(5, 0), (7, 0), (7, 2), (5, 2), (5, 0)]))
 union2 = unary_union([poly1, poly3])
 print(union2.geom_type)  # 'MultiPolygon' (non-overlapping)
 ```
@@ -419,17 +426,17 @@ print(f"Line buffer: {corridor.geom_type}")  # Polygon
 exterior = Ring([(0, 0), (10, 0), (10, 10), (0, 10), (0, 0)])
 poly = Polygon(exterior)
 
-expanded = poly.buffer(2.0)    # Expand outward by 2 units
-shrunk = poly.buffer(-1.0)     # Shrink inward by 1 unit
+expanded = poly.buffer(2.0)  # Expand outward by 2 units
+shrunk = poly.buffer(-1.0)  # Shrink inward by 1 unit
 
 # Via Geometry object with advanced parameters
 geom = Geometry("POLYGON((0 0, 20 0, 20 20, 0 20, 0 0))", fmt="wkt")
 buffered = geom.buffer(
     distance=3.0,
-    quad_segs=16,           # Segments per quadrant (higher = smoother)
-    cap_style=1,            # 1=round, 2=flat, 3=square
-    join_style=1,           # 1=round, 2=mitre, 3=bevel
-    mitre_limit=5.0         # Mitre ratio limit
+    quad_segs=16,  # Segments per quadrant (higher = smoother)
+    cap_style=1,  # 1=round, 2=flat, 3=square
+    join_style=1,  # 1=round, 2=mitre, 3=bevel
+    mitre_limit=5.0,  # Mitre ratio limit
 )
 ```
 
@@ -440,14 +447,22 @@ Like `unary_union`, buffer operations automatically handle TG ↔ GEOS conversio
 The `nearest_points()` and `shortest_line()` functions find the closest points between geometries:
 
 ```python
-from togo import Point, LineString, Polygon, Ring, nearest_points, shortest_line, from_wkt
+from togo import (
+    Point,
+    LineString,
+    Polygon,
+    Ring,
+    nearest_points,
+    shortest_line,
+    from_wkt,
+)
 
 # Find nearest points between geometries (module-level function)
 point = Point(0, 0)
 line = LineString([(10, 0), (10, 10)])
 pt1, pt2 = nearest_points(point, line)
 print(f"Nearest on point: ({pt1.x}, {pt1.y})")  # (0.0, 0.0)
-print(f"Nearest on line: ({pt2.x}, {pt2.y})")   # (10.0, 0.0)
+print(f"Nearest on line: ({pt2.x}, {pt2.y})")  # (10.0, 0.0)
 
 # Get the connecting line (Shapely v2 API - module-level function)
 shortest = shortest_line(point, line)
@@ -464,9 +479,11 @@ poly2 = Polygon(Ring([(10, 0), (15, 0), (15, 5), (10, 5), (10, 0)]))
 gap_line = shortest_line(poly1, poly2)
 print(f"Gap between polygons: {gap_line.length}")  # 5.0
 
+
 # Practical use case: Check if features are within distance
 def within_distance(geom1, geom2, max_dist):
     return shortest_line(geom1, geom2).length <= max_dist
+
 
 building1 = Polygon(Ring([(0, 0), (10, 0), (10, 10), (0, 10), (0, 0)]))
 building2 = Polygon(Ring([(20, 0), (30, 0), (30, 10), (20, 10), (20, 0)]))
@@ -489,5 +506,3 @@ For more examples, see the shortest-line tests and `examples/shortest_line_demo.
 - For large datasets, proper indexing can significantly improve performance
 - Creating geometries with the appropriate format avoids unnecessary conversions
 - Buffer operations support quad_segs parameter to balance quality vs. performance
-
-Soon there will be a full API documentation, for now please refer to the test suite for more usage examples.

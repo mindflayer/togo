@@ -74,7 +74,7 @@ circular_buffer = p.buffer(10.0, quad_segs=16)
 # Result: Polygon (circle with radius 10)
 
 # Via Geometry interface
-geom = Geometry("POINT(5 5)")
+geom = Geometry("POINT(5 5)", fmt="wkt")
 buffered = geom.buffer(2.5)
 # Result: Polygon (circle with radius 2.5)
 ```
@@ -91,10 +91,10 @@ buffer_zone = line.buffer(5.0, cap_style=1)  # Round ends
 
 # Different end cap styles
 square_ends = line.buffer(5.0, cap_style=3)  # Square ends
-flat_ends = line.buffer(5.0, cap_style=2)    # Flat ends
+flat_ends = line.buffer(5.0, cap_style=2)  # Flat ends
 
 # Via Geometry
-geom = Geometry("LINESTRING(0 0, 10 10)")
+geom = Geometry("LINESTRING(0 0, 10 10)", fmt="wkt")
 buffered = geom.buffer(1.0, quad_segs=8)
 ```
 
@@ -124,7 +124,7 @@ buffered = poly_with_hole.buffer(1.0)
 ```python
 from togo import Geometry
 
-geom = Geometry("POLYGON((0 0, 20 0, 20 20, 0 20, 0 0))")
+geom = Geometry("POLYGON((0 0, 20 0, 20 20, 0 20, 0 0))", fmt="wkt")
 
 # Smooth buffer with high quad_segs
 smooth = geom.buffer(2.0, quad_segs=32)
@@ -144,9 +144,9 @@ bevel_join = geom.buffer(2.0, join_style=3)
 ### Zero Distance
 
 ```python
-geom = Geometry("POINT(0 0)")
+geom = Geometry("POINT(0 0)", fmt="wkt")
 same_geom = geom.buffer(0.0)
-# Returns the same geometry object without modification
+# Returns an equivalent point geometry (usually a new Geometry object)
 ```
 
 ### Negative Distance (Shrinking)
@@ -190,11 +190,13 @@ Togo's `buffer()` method works the same as Shapely's:
 ```python
 # Shapely
 from shapely.geometry import Point as ShapelyPoint
+
 p = ShapelyPoint(0, 0)
 buffered = p.buffer(10.0, quad_segs=16)
 
 # Togo
 from togo import Point
+
 p = Point(0, 0)
 buffered = p.buffer(10.0, quad_segs=16)
 
@@ -205,7 +207,7 @@ buffered = p.buffer(10.0, quad_segs=16)
 
 - Buffer operations use GEOS (Geometry Engine - Open Source)
 - GEOS is initialized and cleaned up automatically
-- Thread-safe: Each buffer call initializes its own GEOS context
+- Thread-safe: GEOS contexts are local to each thread and reused by calls on that thread
 - Memory efficient: Temporary geometries are properly freed
 
 ## See Also
