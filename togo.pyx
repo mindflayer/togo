@@ -900,24 +900,36 @@ cdef tuple _coerce_xy(object value, str arg_name):
         try:
             x = float(value[0])
             y = float(value[1])
-            return (x, y)
         except (TypeError, IndexError, ValueError, OverflowError):
             pass
+        else:
+            if not isfinite(x) or not isfinite(y):
+                raise ValueError(f"{arg_name} coordinates must be finite")
+            return (x, y)
     if isinstance(value, Point):
-        return ((<Point>value).pt.x, (<Point>value).pt.y)
+        x = (<Point>value).pt.x
+        y = (<Point>value).pt.y
+        if not isfinite(x) or not isfinite(y):
+            raise ValueError(f"{arg_name} coordinates must be finite")
+        return (x, y)
     if hasattr(value, "x") and hasattr(value, "y"):
         try:
             x = float(value.x)
             y = float(value.y)
-            return (x, y)
         except Exception:
             pass
+        else:
+            if not isfinite(x) or not isfinite(y):
+                raise ValueError(f"{arg_name} coordinates must be finite")
+            return (x, y)
     try:
         x = float(value[0])
         y = float(value[1])
-        return (x, y)
     except Exception:
         raise TypeError(f"{arg_name} must contain point-like entries")
+    if not isfinite(x) or not isfinite(y):
+        raise ValueError(f"{arg_name} coordinates must be finite")
+    return (x, y)
 
 
 cdef object _clone_geo_interface_payload(object value):
@@ -965,8 +977,7 @@ cdef Geometry _coerce_geometry_or_raise(object obj, str arg_name, bint allow_poi
             pass
     if allow_point_tuple:
         try:
-            x = float(obj[0])
-            y = float(obj[1])
+            x, y = _coerce_xy(obj, arg_name)
             return Point(x, y).as_geometry()
         except Exception:
             pass
@@ -1772,8 +1783,9 @@ cdef class Geometry:
                 else:
                     try:
                         # Fast path for tuple/list-like coordinate entries.
-                        pts[i].x = float(obj[0])
-                        pts[i].y = float(obj[1])
+                        x, y = _coerce_xy(obj, f"points[{i}]")
+                        pts[i].x = x
+                        pts[i].y = y
                     except (TypeError, IndexError, ValueError, KeyError):
                         # Fallback to more robust coercion if fast path fails.
                         x, y = _coerce_xy(obj, "points")
@@ -1906,8 +1918,11 @@ cdef class Geometry:
             else:
                 # try tuple-like point
                 try:
-                    _x, _y = float(obj[0]), float(obj[1])
+                    _x, _y = _coerce_xy(obj, f"geoms[{i}]")
                     temp_count += 1
+                except ValueError:
+                    free(arr)
+                    raise
                 except Exception:
                     free(arr)
                     raise TypeError(
@@ -2031,7 +2046,8 @@ cdef class Geometry:
                 arr[i] = tmpg
             else:
                 # assume tuple-like point already validated
-                tmppt = tg_point(x=float(obj[0]), y=float(obj[1]))
+                tmpx, tmpy = _coerce_xy(obj, f"geoms[{i}]")
+                tmppt = tg_point(x=tmpx, y=tmpy)
                 tmpg2 = tg_geom_new_point(tmppt)
                 if not tmpg2:
                     if temp_to_free != NULL:
@@ -2091,8 +2107,11 @@ cdef class Geometry:
                 temp_count += 1
             else:
                 try:
-                    _x, _y = float(obj[0]), float(obj[1])
+                    _x, _y = _coerce_xy(obj, f"geoms[{i}]")
                     temp_count += 1
+                except ValueError:
+                    free(arr)
+                    raise
                 except Exception:
                     free(arr)
                     raise TypeError(
@@ -2211,7 +2230,8 @@ cdef class Geometry:
                 temp_count += 1
                 arr[i] = tmpg
             else:
-                tmppt = tg_point(x=float(obj[0]), y=float(obj[1]))
+                tmpx, tmpy = _coerce_xy(obj, f"geoms[{i}]")
+                tmppt = tg_point(x=tmpx, y=tmpy)
                 tmpg2 = tg_geom_new_point(tmppt)
                 if not tmpg2:
                     if temp_to_free != NULL:
@@ -3240,6 +3260,8 @@ cdef class Point:
     cdef object _cached_centroid
 
     def __init__(self, x: float, y: float):
+        if not isfinite(x) or not isfinite(y):
+            raise ValueError("Point coordinates must be finite")
         self.pt.x = x
         self.pt.y = y
         self._cached_geometry = None
@@ -4960,14 +4982,16 @@ cdef class Segment:
             self.seg.a.x = a.x
             self.seg.a.y = a.y
         else:
-            self.seg.a.x = a[0]
-            self.seg.a.y = a[1]
+            ax, ay = _coerce_xy(a, "a")
+            self.seg.a.x = ax
+            self.seg.a.y = ay
         if isinstance(b, Point):
             self.seg.b.x = b.x
             self.seg.b.y = b.y
         else:
-            self.seg.b.x = b[0]
-            self.seg.b.y = b[1]
+            bx, by = _coerce_xy(b, "b")
+            self.seg.b.x = bx
+            self.seg.b.y = by
 
     def __str__(self):
         return (
@@ -5605,6 +5629,8 @@ cdef tuple _validate_transform_result(object result):
         y_new = float(result[1])
     except (TypeError, ValueError):
         raise TypeError("Transform function must return a tuple of two numbers")
+    if not isfinite(x_new) or not isfinite(y_new):
+        raise ValueError("Transform function coordinates must be finite")
     return (x_new, y_new)
 
 
