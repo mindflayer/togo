@@ -1,4 +1,5 @@
 import json
+import math
 
 import pytest
 import togo as tg
@@ -119,6 +120,15 @@ def test_transform_bad_callable():
 
     with pytest.raises(TypeError):
         tg.transform(bad, tg.Point(1, 2))
+
+
+@pytest.mark.parametrize("bad", [math.nan, math.inf, -math.inf])
+def test_transform_rejects_non_finite_coordinates(bad):
+    def transform_coordinate(x, y):
+        return bad, y
+
+    with pytest.raises(ValueError, match="finite"):
+        tg.transform(transform_coordinate, tg.Point(1, 2))
 
 
 def test_transform_empty_multipoint():
